@@ -1,6 +1,8 @@
 ALI:
 
 KERSH:
+Claude 3.7 Reasoning
+
 
 SIMON:
 
