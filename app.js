@@ -4,95 +4,104 @@
 // drive. The second database is a SQLite database that is used to store files 
 // uploaded by users who are logged in.
 
-import express from 'express';
-import dotenv from 'dotenv';
+// Package imports
+import 'dotenv/config'
+import express from 'express'
+import cors from 'cors'
 
+// Firebase imports
 import { initializeApp } from 'firebase/app'
 import { getAuth, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
     GoogleAuthProvider,
-    signInWithPopup } from "firebase/auth";
+    signOut } from "firebase/auth";
 
-  
-dotenv.config()
-
+// Initialize the app
 const app = express()
+
+// We must use middleware for server to work correctly.
+app.use(cors())
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+
+//Set port
 const port = 3000
 
 // firebase variable, again, we're using express.
+// These are stored in an environment variable for security reasons.
 const firebaseConfig = {
-  apiKey: process.env.FIREBASE_API_KEY,
-  authDomain: process.env.FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.FIREBASE_PROJECT_ID,
-  storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.FIREBASE_APP_ID,
-  measurementId: process.env.FIREBASE_MEASUREMENT_ID
-};
+    apiKey: process.env.FIREBASE_API_KEY,
+    authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+    appId: process.env.FIREBASE_APP_ID,
+    measurementId: process.env.FIREBASE_MEASUREMENT_ID
+  };
 
-
+// Initialize Firebase
 const fbApp = initializeApp(firebaseConfig);
 
-// Initialize Firebase Auth
-const auth = getAuth(fbApp);
+//Taken From Firebase Docs https://firebase.google.com/docs/auth/web/password-auth
+const provider = new GoogleAuthProvider();
+const auth = getAuth();
 
-// Middleware to parse JSON bodies
-app.use(express.json());
-
-// Sign Up route
-app.post('/signup', (req, res) => {
-  const { email, password } = req.body;
-
+//Sign up (whenever there's a register api call), taken from docs
+app.post('/register', (req, res) => {
+  // Extract the body's email and password value from the client
+  const email = req.body.email;
+  const password = req.body.password;
+  // Create user with email and password
   createUserWithEmailAndPassword(auth, email, password)
     .then((userCredential) => {
+      // Signed up 
       const user = userCredential.user;
-      res.status(201).send({ message: "User created successfully", user });
+      res.status(200).send('User Created');
     })
     .catch((error) => {
-      res.status(400).send({ message: error.message });
+      const errorCode = error.code;
+      const errorMessage = error.message;
+      res.status(400).send({errorCode, errorMessage});
     });
 });
 
-// Sign In route
-app.post('/signin', (req, res) => {
-  const { email, password } = req.body;
+app.post('/login', (req, res) => {
+  // Extract the body's email and password value from the client
+  const email = req.body.email;
+  const password = req.body.password;
 
+  //Sign in (taken from docs)
   signInWithEmailAndPassword(auth, email, password)
-    .then((userCredential) => {
-      const user = userCredential.user;
-      res.status(200).send({ message: "User signed in successfully", user });
-    })
-    .catch((error) => {
-      res.status(400).send({ message: error.message });
-    });
+  .then((userCredential) => {
+    // Signed in 
+    const user = userCredential.user;
+    res.status(200).send('The user has successfully logged in');
+  })
+  .catch((error) => {
+    const errorCode = error.code;
+    const errorMessage = error.message;
+    res.status(400).send({errorCode, errorMessage});
+  });
 });
 
-// Google Sign In route
-app.post('/google-signin', (req, res) => {
-  const provider = new GoogleAuthProvider();
-
-  signInWithPopup(auth, provider)
-    .then((result) => {
-      const credential = GoogleAuthProvider.credentialFromResult(result);
-      const token = credential.accessToken;
-      const user = result.user;
-      res.status(200).send({ message: "Google sign-in successful", user, token });
-    })
-    .catch((error) => {
-      res.status(400).send({ message: error.message });
-    });
+//GAuth https://firebase.google.com/docs/auth/web/google-signin
+app.get('/googleauth', (req, res) => {
+  res.json({ clientId: process.env.FIREBASE_CLIENT_ID });
 });
 
-// Default route
+app.post('/logout', (req, res) => {
+  // If logged in, sign out the user, else throw error
+  signOut(auth).then(() => {
+    res.status(200).send('User logged out successfully');
+  }).catch((error) => {
+    res.status(400).send('Error logging out user');
+  });
+});
+
 app.get('/', (req, res) => {
-  res.send('Hello World!');
-});
-
-// Login route
-app.get('/login', (req, res) => {
-  res.send('Login!');
-});
+  res.send('Hello World!')
+})
 
 // Start the server
 app.listen(port, () => {
