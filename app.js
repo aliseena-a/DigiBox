@@ -13,7 +13,7 @@ import { getAuth,
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
     GoogleAuthProvider,
-    signInWithPopup } from "firebase/auth";
+    signOut } from "firebase/auth";
 
 const app = express()
 
@@ -79,25 +79,15 @@ app.post('/login', (req, res) => {
 });
 
 //GAuth https://firebase.google.com/docs/auth/web/google-signin
-app.get('/auth/google', (req, res) => {
-  signInWithPopup(auth, provider)
-  .then((result) => {
-    // This gives you a Google Access Token. You can use it to access the Google API.
-    const credential = GoogleAuthProvider.credentialFromResult(result);
-    const token = credential.accessToken;
-    // The signed-in user info.
-    const user = result.user;
-    // IdP data available using getAdditionalUserInfo(result)
-    res.send('The user has successfully logged in with Google');
+app.get('/googleauth', (req, res) => {
+  res.json({ clientId: process.env.FIREBASE_CLIENT_ID });
+});
+
+app.post('/logout', (req, res) => {
+  signOut(auth).then(() => {
+    res.status(200).send('User logged out successfully');
   }).catch((error) => {
-    // Handle Errors here.
-    const errorCode = error.code;
-    const errorMessage = error.message;
-    // The email of the user's account used.
-    const email = error.customData.email;
-    // The AuthCredential type that was used.
-    const credential = GoogleAuthProvider.credentialFromError(error);
-    res.status(400).send({errorCode, errorMessage});
+    res.status(400).send('Error logging out user');
   });
 });
 

@@ -14,7 +14,37 @@
       <input type="password" id="password" value="yourpassword"><br><br>
       <button onclick="login()">Login</button>
       <button onclick="register()">Register</button>
-      <button onclick="googleSignIn()">Sign in with Google</button>
+      <button onclick="logout()">Logout</button>
+      <script src="https://accounts.google.com/gsi/client" async></script>
+        <script>
+            fetch('http://localhost:3000/googleauth')
+            .then(response => response.json())
+            .then(config => {
+              window.onload = function () {
+                google.accounts.id.initialize({
+                  client_id: config.clientId,
+                  callback: handleCredentialResponse
+                });
+                google.accounts.id.renderButton(
+                  document.getElementById("buttonDiv"),
+                  { 
+                    type: "standard",
+                    theme: "outline", 
+                    size: "small",
+                    text: "signin_with",
+                    width: document.querySelector("button").offsetWidth,
+                    height: document.querySelector("button").offsetHeight
+                  }
+                );
+                google.accounts.id.prompt();
+              };
+            })
+            .catch(error => console.error('Error loading config:', error));
+          function handleCredentialResponse(response) {
+            console.log("Encoded JWT ID token: " + response.credential);
+          }
+        </script>
+        <div id="buttonDiv"></div>
     </div>
     <div id="result" style="margin-top: 20px; padding: 10px; border: 1px solid #ccc;"></div>
   
@@ -71,9 +101,9 @@
         });
       }
 
-      function signInWithGooglePopup() {
-        fetch('http://localhost:3000/auth/google', {
-          method: 'GET',
+      function logout(){
+        fetch('http://localhost:3000/logout', {
+          method: 'POST',
           headers: {
             'Content-Type': 'application/json'
           }
