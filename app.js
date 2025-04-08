@@ -4,7 +4,12 @@
 // drive. The second database is a SQLite database that is used to store files 
 // uploaded by users who are logged in.
 
+import 'bootstrap/dist/css/bootstrap.min.css'
+import 'bootstrap-icons/font/bootstrap-icons.css'
 import express from 'express'
+// main.js
+
+
 
 import { initializeApp } from 'firebase/app'
 import { getAuth, 
