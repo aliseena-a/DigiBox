@@ -6,6 +6,7 @@
 
 import 'dotenv/config'
 import express from 'express'
+import cors from 'cors'
 
 import { initializeApp } from 'firebase/app'
 import { getAuth, 
@@ -15,6 +16,12 @@ import { getAuth,
     signInWithPopup } from "firebase/auth";
 
 const app = express()
+
+// We must use middleware for server to work correctly.
+app.use(cors())
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+
 const port = 3000
 
 // firebase variable, again, we're using express.
@@ -36,7 +43,7 @@ const provider = new GoogleAuthProvider();
 const auth = getAuth();
 
 //Sign up (whenever there's a register api call)
-app.get('/register', (req, res) => {
+app.post('/register', (req, res) => {
   const email = req.body.email;
   const password = req.body.password;
   // Create user with email and password
@@ -53,7 +60,7 @@ app.get('/register', (req, res) => {
     });
 });
 
-app.get('/login', (req, res) => {
+app.post('/login', (req, res) => {
   const email = req.body.email;
   const password = req.body.password;
 
@@ -71,8 +78,8 @@ app.get('/login', (req, res) => {
   });
 });
 
-  //GAuth https://firebase.google.com/docs/auth/web/google-signin
-app.get('/logingoogle', (req, res) => {
+//GAuth https://firebase.google.com/docs/auth/web/google-signin
+app.get('/auth/google', (req, res) => {
   signInWithPopup(auth, provider)
   .then((result) => {
     // This gives you a Google Access Token. You can use it to access the Google API.
