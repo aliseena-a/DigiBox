@@ -12,12 +12,12 @@ import cors from 'cors'
 // Firebase imports
 import { initializeApp } from 'firebase/app'
 import { getFirestore, collection, addDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { getAuth, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
     GoogleAuthProvider,
     signOut} from "firebase/auth";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 // Initialize the app
 const app = express()
@@ -45,7 +45,7 @@ const firebaseConfig = {
 // Initialize Firebase
 const fbApp = initializeApp(firebaseConfig);
 const db = getFirestore(fbApp);
-const storage = getStorage();
+const storage = getStorage(fbApp);
 
 //Taken From Firebase Docs https://firebase.google.com/docs/auth/web/password-auth
 const provider = new GoogleAuthProvider();
@@ -98,6 +98,7 @@ app.get('/googleauth', (req, res) => {
 // 
 app.post('/upload', (req, res) => {
   const filename = req.body.filename;
+  const size = req.body.size;
   const user = req.body.user;
 
   // Now, we can upload the file to storage and generate a URL to access it.
@@ -123,6 +124,7 @@ app.post('/upload', (req, res) => {
   const fileData = {
     filename: filename,
     url: url,
+    size: size,
     user: user,
     ref: fileRef
   };
@@ -130,6 +132,7 @@ app.post('/upload', (req, res) => {
   // Now, we can add it to the database with setDoc
   setDoc(doc(db, 'files', filename), fileData)
     .then(() => {
+      // We send this as both a clog and a response to the client.
       console.log('File data added to Firestore!');
       res.status(200).send('File data added to Firestore!');
     })
