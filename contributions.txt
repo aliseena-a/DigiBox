@@ -1,0 +1,6 @@
+Kersh: Backend (Authentication and Database)
+Haider: Backend (Authentication and Database)
+Moez: Frontend Components
+Simon: Frontend Components
+Aliseena: ???
+Smit: ???

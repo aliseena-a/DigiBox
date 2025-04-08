@@ -11,11 +11,12 @@ import cors from 'cors'
 
 // Firebase imports
 import { initializeApp } from 'firebase/app'
+import { getFirestore, collection, addDoc, getDocs } from "firebase/firestore";
 import { getAuth, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
     GoogleAuthProvider,
-    signOut } from "firebase/auth";
+    signOut} from "firebase/auth";
 
 // Initialize the app
 const app = express()
@@ -42,6 +43,7 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
 
 //Taken From Firebase Docs https://firebase.google.com/docs/auth/web/password-auth
 const provider = new GoogleAuthProvider();
