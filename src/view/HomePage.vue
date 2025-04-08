@@ -1,7 +1,7 @@
 <template>
     <div class="home-page">
       <div class="icon-container">
-        <img src="./assets/icon.png" alt="Icon" class="icon" />
+        <img src="../assets/icon.png" alt="Icon" class="icon" />
       </div>
       <h1>Welcome to the Home Page!</h1>
       <p>.</p>

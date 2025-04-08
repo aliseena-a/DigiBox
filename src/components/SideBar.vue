@@ -8,8 +8,8 @@
         </router-link>
       </li>
       <li class="nav-item mb-2">
-        <router-link class="nav-link text-white" to="/recents">
-          <i class="bi bi-clock-fill text-white me-2" style="font-size: 20px;"></i> Recents
+        <router-link class="nav-link text-white" to="/Files">
+          <i class="bi bi-clock-fill text-white me-2" style="font-size: 20px;"></i> Files
         </router-link>
       </li>
       <li class="nav-item mb-2">

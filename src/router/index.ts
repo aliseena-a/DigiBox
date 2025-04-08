@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../HomePage.vue'
-import Body from '../components/Body.vue'
+import Home from '../view/HomePage.vue'
+import Body from '../view/Body.vue'
 
 
 // ADD PATHS, ADJUST SIDEBAR.VUE TO MATCH & REDIRECT LINKS
@@ -11,7 +11,7 @@ const routes = [
     component: Home
   },
   {
-    path: '/recents',
+    path: '/Files',
     name: 'Body',
     component: Body
   }
