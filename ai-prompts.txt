@@ -2,7 +2,26 @@ ALI:
 
 KERSH:
 Claude 3.7 Reasoning
+uploadBytes(storageRef, file.buffer).then((snapshot) => {
+console.log('Uploaded a blob or file!');
+return getDownloadURL(storageRef);})
+.then((url) => {
+console.log('File available at', url);
+}).catch((error) => {
+console.error('Error uploading file:', error);
+res.status(500).send('Error uploading file');
+});
 
+// from the URL, we can create a new constant to store the file in the database.
+const fileData = {
+filename: filename,
+url: url,
+size: size,
+user: user,
+metadata: metadata
+};
+
+how can i append the downloadurl to a variable called url?
 
 SIMON:
 

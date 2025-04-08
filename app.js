@@ -8,10 +8,11 @@
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
+import multer from 'multer'
 
 // Firebase imports
 import { initializeApp } from 'firebase/app'
-import { getFirestore, collection, addDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
+import { getFirestore, collection, doc, addDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
 import { getAuth, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
@@ -26,6 +27,7 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
+const upload = multer()
 
 //Set port
 const port = 3000
@@ -96,49 +98,56 @@ app.get('/googleauth', (req, res) => {
 
 //Code taken from https://firebase.google.com/docs/storage/web/upload-files and
 // 
-app.post('/upload', (req, res) => {
-  const filename = req.body.filename;
-  const size = req.body.size;
-  const user = req.body.user;
+app.post('/upload', upload.single('file'), (req, res) => {
+  // First, we have to parse the file from the request body.
+  // We do it through Multer, as it can handle formdata and multiple
+  // files at once. This is through a recommendation from Express.js
+  // https://expressjs.com/en/5x/api.html#req.body
+  // https://www.npmjs.com/package/multer#readme
 
-  // Now, we can upload the file to storage and generate a URL to access it.
-  const storageRef = ref(storage, filename);
+  const file = req.file;
 
-  //After this, we can create a blob to access the file and upload to storage. (Taken from docs)
-  uploadBytes(storageRef, req.body.file).then((snapshot) => {
-    console.log('Uploaded a blob or file!');})
-    // Get the URL for the uploaded file
-    .then(() => {
-      return getDownloadURL(storageRef);
-    })
-    .then((url) => {
-      console.log('File available at', url);
-      res.status(200).send(url); // This will send it back to the client as a 200 response
-    }).error((error) => {
-      console.error('Error uploading file:', error);
-      res.status(500).send('Error uploading file');
-    });
+  // Multer related stuff: https://www.npmjs.com/package/multer
+  const filename = file.originalname; 
+  const size = file.size;
 
-  // from the URL, we can create a new constant to store the file in the database.
-  const fileRef = ref(storage, url);
-  const fileData = {
-    filename: filename,
-    url: url,
-    size: size,
-    user: user,
-    ref: fileRef
+  // User uses the body instead of file.
+  const user = req.body.user; 
+
+  // Taken from Firebase docs
+  const metadata = {
+    contentType: 'image/jpeg'
   };
 
-  // Now, we can add it to the database with setDoc
-  setDoc(doc(db, 'files', filename), fileData)
-    .then(() => {
-      // We send this as both a clog and a response to the client.
-      console.log('File data added to Firestore!');
-      res.status(200).send('File data added to Firestore!');
-    })
-    .catch((error) => {
-      console.error('Error adding file data to Firestore:', error);
-      res.status(500).send('Error adding file data to Firestore');
+  // Now, we can upload the file to storage and generate a URL to access it.
+  const storageRef = ref(storage, 'files/'+filename);
+
+  //After this, we can create a blob to access the file and upload to storage. (Taken from docs)
+  uploadBytes(storageRef, file.buffer).then((snapshot) => {
+    console.log('Uploaded a blob or file!');
+    return getDownloadURL(storageRef);})
+    .then((url) => {
+      console.log('File available at', url);
+
+      // from the URL, we can create a new constant to store the file in the database.
+    const fileData = {
+      filename: filename,
+      url: url,
+      size: size,
+      user: user,
+      metadata: metadata
+    };
+
+    // Now, we can add it to the database with setDoc
+    setDoc(doc(db, 'files', filename), fileData)
+      .then(() => {
+        // We send this as both a clog and a response to the client.
+        console.log('File data added to Firestore!');
+        res.status(200).send('File data added to Firestore!');
+      });
+    }).catch((error) => {
+      console.error('Error uploading file:', error);
+      res.status(500).send('Error uploading file');
     });
 });
 
