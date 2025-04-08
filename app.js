@@ -17,14 +17,15 @@ const app = express()
 const port = 3000
 
 // firebase variable, again, we're using express.
+// These are stored in an environment variable for security reasons.
 const firebaseConfig = {
-    apiKey: "",
-    authDomain: "webdevfinal-97746.firebaseapp.com",
-    projectId: "webdevfinal-97746",
-    storageBucket: "webdevfinal-97746.firebasestorage.app",
-    messagingSenderId: "788130043252",
-    appId: "1:788130043252:web:cbdcf700658e10dd064821",
-    measurementId: "G-5309CTM3KD"
+    apiKey: process.env.FIREBASE_API_KEY,
+    authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+    appId: process.env.FIREBASE_APP_ID,
+    measurementId: process.env.FIREBASE_MEASUREMENT_ID
   };
 
 const fbApp = initializeApp(firebaseConfig);
