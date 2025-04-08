@@ -4,10 +4,12 @@
 // drive. The second database is a SQLite database that is used to store files 
 // uploaded by users who are logged in.
 
+// Package imports
 import 'dotenv/config'
 import express from 'express'
 import cors from 'cors'
 
+// Firebase imports
 import { initializeApp } from 'firebase/app'
 import { getAuth, 
     createUserWithEmailAndPassword, 
@@ -15,6 +17,7 @@ import { getAuth,
     GoogleAuthProvider,
     signOut } from "firebase/auth";
 
+// Initialize the app
 const app = express()
 
 // We must use middleware for server to work correctly.
@@ -22,6 +25,7 @@ app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 
+//Set port
 const port = 3000
 
 // firebase variable, again, we're using express.
@@ -36,14 +40,16 @@ const firebaseConfig = {
     measurementId: process.env.FIREBASE_MEASUREMENT_ID
   };
 
+// Initialize Firebase
 const fbApp = initializeApp(firebaseConfig);
 
 //Taken From Firebase Docs https://firebase.google.com/docs/auth/web/password-auth
 const provider = new GoogleAuthProvider();
 const auth = getAuth();
 
-//Sign up (whenever there's a register api call)
+//Sign up (whenever there's a register api call), taken from docs
 app.post('/register', (req, res) => {
+  // Extract the body's email and password value from the client
   const email = req.body.email;
   const password = req.body.password;
   // Create user with email and password
@@ -51,7 +57,7 @@ app.post('/register', (req, res) => {
     .then((userCredential) => {
       // Signed up 
       const user = userCredential.user;
-      res.send('User Created');
+      res.status(200).send('User Created');
     })
     .catch((error) => {
       const errorCode = error.code;
@@ -61,15 +67,16 @@ app.post('/register', (req, res) => {
 });
 
 app.post('/login', (req, res) => {
+  // Extract the body's email and password value from the client
   const email = req.body.email;
   const password = req.body.password;
 
-  //Sign in
+  //Sign in (taken from docs)
   signInWithEmailAndPassword(auth, email, password)
   .then((userCredential) => {
     // Signed in 
     const user = userCredential.user;
-    res.send('The user has successfully logged in');
+    res.status(200).send('The user has successfully logged in');
   })
   .catch((error) => {
     const errorCode = error.code;
@@ -84,6 +91,7 @@ app.get('/googleauth', (req, res) => {
 });
 
 app.post('/logout', (req, res) => {
+  // If logged in, sign out the user, else throw error
   signOut(auth).then(() => {
     res.status(200).send('User logged out successfully');
   }).catch((error) => {
