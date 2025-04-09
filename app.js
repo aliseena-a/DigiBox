@@ -53,8 +53,6 @@ const storage = getStorage(fbApp);
 const provider = new GoogleAuthProvider();
 const auth = getAuth();
 
-//Sign up (whenever there's a register api call), taken from docs
-const { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, fetchSignInMethodsForEmail } = require('firebase/auth');
 
 // Helper function for email validation
 const isValidEmail = (email) => {
@@ -65,7 +63,7 @@ const isValidEmail = (email) => {
 // Helper function for password strength validation
 const isValidPassword = (password) => {
   const minLength = 6;
-  // At least one number, one lowercase, one uppercase, one special character, and minimum length of 6 characters
+  // At least one number, one lowercase, one upper case, one special character, and minimum length of 6 characters
   const passwordRegex = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
   return passwordRegex.test(password) && password.length >= minLength;
 };

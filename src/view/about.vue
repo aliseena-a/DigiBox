@@ -47,7 +47,7 @@
           {
             name: 'Simon Berhe',
             role: 'Frontend Developer',
-            contribution: '100866376',
+            contribution: 'ID: 100866376',
             image: 'src/assets/member5.jpg' 
           },
           {
