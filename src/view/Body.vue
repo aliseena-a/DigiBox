@@ -164,21 +164,8 @@ export default {
         default:
           return 'bi bi-file-earmark text-secondary';
       }
-    },
-    async fetchRecentFiles() {
-      try {
-        const res = await fetch('http://localhost:3000/api/files');
-        if (!res.ok) throw new Error('Failed to fetch files');
-        const data = await res.json();
-        this.recentFiles = data;
-      } catch (error) {
-        console.error('Error loading files:', error);
-      }
     }
-  },
-  mounted() {
-    this.fetchRecentFiles();
-  }
+}
 }
 </script>
 

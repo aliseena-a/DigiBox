@@ -17,7 +17,8 @@ import { getAuth,
     GoogleAuthProvider,
     sendPasswordResetEmail,
     signOut,
-    onAuthStateChanged} from "firebase/auth";
+    fetchSignInMethodsForEmail
+  } from "firebase/auth";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 // Initialize the app
@@ -52,7 +53,6 @@ const storage = getStorage(fbApp);
 //Taken From Firebase Docs https://firebase.google.com/docs/auth/web/password-auth
 const provider = new GoogleAuthProvider();
 const auth = getAuth();
-
 
 // Helper function for email validation
 const isValidEmail = (email) => {
