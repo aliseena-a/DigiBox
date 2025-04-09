@@ -35,7 +35,7 @@
       <button @click="login" class="login-button">Log In</button>
       
       <div class="signup-prompt">
-        Don't have an account? <a href="#" class="signup-link">Sign up</a>
+        Don't have an account? <router-link to="/signup" class="signup-link">Sign up</router-link>
       </div>
     </div>
   </div>
@@ -55,7 +55,7 @@ export default {
       // Login logic here
       console.log('Logging in with:', this.email);
       // After successful login:
-      this.$router.push('/dashboard');
+      this.$router.push('/home');
     }
   }
 };
@@ -80,7 +80,6 @@ export default {
   width: 100%;
   max-width: 380px;
   text-align: center;
-  margin-left: 200px;
 }
 
 .icon-container {

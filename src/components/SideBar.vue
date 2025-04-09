@@ -8,23 +8,13 @@
         </router-link>
       </li>
       <li class="nav-item mb-2">
-        <router-link class="nav-link text-white" to="/Files">
-          <i class="bi bi-clock-fill text-white me-2" style="font-size: 20px;"></i> Files
+        <router-link class="nav-link text-white" to="/about">
+          <i class="bi bi-award-fill text-white me-2" style="font-size: 20px;"></i> About Us
         </router-link>
       </li>
       <li class="nav-item mb-2">
-        <router-link class="nav-link text-white" to="/synched">
-          <i class="bi bi-check-circle-fill text-white me-2" style="font-size: 20px;"></i> Synched
-        </router-link>
-      </li>
-      <li class="nav-item mb-2">
-        <router-link class="nav-link text-white" to="/notes">
-          <i class="bi bi-journal text-white me-2" style="font-size: 20px;"></i> Notes
-        </router-link>
-      </li>
-      <li class="nav-item mb-2">
-        <router-link class="nav-link text-white" to="/trash">
-          <i class="bi bi-trash text-white me-2" style="font-size: 20px;"></i> Trash
+        <router-link class="nav-link text-white" to="/login">
+          <i class="bi bi-arrow-bar-left text-white me-2" style="font-size: 20px;"></i> Log Out
         </router-link>
       </li>
     </ul>
