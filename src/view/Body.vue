@@ -60,12 +60,7 @@ export default {
   name: 'FilesBrowser',
   data() {
     return {
-      recentFiles: [
-        { name: '2016-01-22 11.jpg', type: 'image' },
-        { name: '2016-01-14 01.jpg', type: 'image' },
-        { name: 'mike.webdoc.html', type: 'code' },
-        { name: '2016-01-19 02.pdf', type: 'pdf' }
-      ],
+      recentFiles: [],
       folders: [
         { name: 'My Box Notes', updated: 'Today by Ji Duff', size: '0 Files' },
         { name: 'Default Sync Folder', updated: 'Oct 17, 2024', size: '0 Files' },
@@ -88,10 +83,24 @@ export default {
         default:
           return 'bi bi-file-earmark text-secondary';
       }
+    },
+    async fetchRecentFiles() {
+      try {
+        const res = await fetch('http://localhost:3000/api/files');
+        if (!res.ok) throw new Error('Failed to fetch files');
+        const data = await res.json();
+        this.recentFiles = data;
+      } catch (error) {
+        console.error('Error loading files:', error);
+      }
     }
+  },
+  mounted() {
+    this.fetchRecentFiles();
   }
 }
 </script>
+
 
 <style scoped>
 .files-container {
