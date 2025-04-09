@@ -17,7 +17,8 @@ import { getAuth,
     GoogleAuthProvider,
     sendPasswordResetEmail,
     signOut,
-    onAuthStateChanged} from "firebase/auth";
+    fetchSignInMethodsForEmail
+  } from "firebase/auth";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 // Initialize the app
@@ -53,21 +54,64 @@ const storage = getStorage(fbApp);
 const provider = new GoogleAuthProvider();
 const auth = getAuth();
 
-//Sign up (whenever there's a register api call), taken from docs
-app.post('/register', (req, res) => {
-  // Extract the body's email and password value from the client
-  const email = req.body.email;
-  const password = req.body.password;
-  const confirmPassword = req.body.confirmPassword;
+// Helper function for email validation
+const isValidEmail = (email) => {
+  const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+  return emailRegex.test(email);
+};
 
+// Helper function for password strength validation
+const isValidPassword = (password) => {
+  const minLength = 6;
+  // At least one number, one lowercase, one uppercase, one special character, and minimum length of 6 characters
+  const passwordRegex = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
+  return passwordRegex.test(password) && password.length >= minLength;
+};
 
-  // Create user with email and password
+// Middleware to check if email is already in use
+const checkIfEmailExists = async (email) => {
+  try {
+    const auth = getAuth();
+    const methods = await fetchSignInMethodsForEmail(auth, email);
+    return methods.length > 0; // If methods are returned, email is registered
+  } catch (error) {
+    throw new Error('Error checking email availability');
+  }
+};
+
+app.post('/register', async (req, res) => {
+  const { email, password, confirmPassword } = req.body;
+
+  // Check if fields are empty
+  if (!email || !password || !confirmPassword) {
+    return res.status(400).send('Please provide email, password, and confirm password');
+  }
+
+  // Validate email format
+  if (!isValidEmail(email)) {
+    return res.status(400).send('Invalid email format');
+  }
+
+  // Validate password strength
+  if (!isValidPassword(password)) {
+    return res.status(400).send('Password must be at least 6 characters long, include a number, an uppercase letter, a lowercase letter, and a special character');
+  }
+
+  // Validate that password and confirmPassword are the same
   if (password !== confirmPassword) {
     return res.status(400).send('Passwords do not match');
-  } else {
+  }
+
+  try {
+    // Check if the email is already registered
+    const emailExists = await checkIfEmailExists(email);
+    if (emailExists) {
+      return res.status(400).send('Email is already registered');
+    }
+
+    // Create user with email and password
     createUserWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
-        // Signed up
         const user = userCredential.user;
         res.status(200).send('User Created');
       })
@@ -76,51 +120,74 @@ app.post('/register', (req, res) => {
         const errorMessage = error.message;
         res.status(400).send({ errorCode, errorMessage });
       });
+  } catch (error) {
+    res.status(500).send({ error: 'Internal Server Error' });
   }
 });
 
 app.post('/login', (req, res) => {
-  // Extract the body's email and password value from the client
-  const email = req.body.email;
-  const password = req.body.password;
+  const { email, password } = req.body;
 
-  //Sign in (taken from docs)
+  // Check if fields are empty
+  if (!email || !password) {
+    return res.status(400).send('Please provide email and password');
+  }
+
+  // Validate email format
+  if (!isValidEmail(email)) {
+    return res.status(400).send('Invalid email format');
+  }
+
+  // Sign in with email and password
   signInWithEmailAndPassword(auth, email, password)
-  .then((userCredential) => {
-    // Signed in 
-    const user = userCredential.user;
-    res.status(200).send('The user has successfully logged in');
-  })
-  .catch((error) => {
-    const errorCode = error.code;
-    const errorMessage = error.message;
-    res.status(400).send({errorCode, errorMessage});
-  });
+    .then((userCredential) => {
+      const user = userCredential.user;
+      res.status(200).send('The user has successfully logged in');
+    })
+    .catch((error) => {
+      const errorCode = error.code;
+      const errorMessage = error.message;
+      res.status(400).send({ errorCode, errorMessage });
+    });
 });
 
-app.post('/forgotpassword', (req, res) => {
-  console.log('Received password reset request for:', req.body.email);
-  // Extract the body's email value from the client
-  const email = req.body.email;
-  // Send password reset email (taken from docs)
-  sendPasswordResetEmail(auth, email)
-  .then(() => {
-    // Password reset email sent.
-    res.status(200).send('Password reset email sent');
-  })
-  .catch((error) => {
-    const errorCode = error.code;
-    const errorMessage = error.message;
-    res.status(400).send({errorCode, errorMessage});
-  });
+app.post('/forgotpassword', async (req, res) => {
+  const { email } = req.body;
+
+  // Check if email is provided
+  if (!email) {
+    return res.status(400).send('Please provide an email');
+  }
+
+  // Check if email format is valid
+  if (!isValidEmail(email)) {
+    return res.status(400).send('Invalid email format');
+  }
+
+  // Check if email exists before sending reset email
+  try {
+    const emailExists = await checkIfEmailExists(email);
+    if (!emailExists) {
+      return res.status(400).send('Email not registered');
+    }
+
+    // Send password reset email
+    sendPasswordResetEmail(auth, email)
+      .then(() => {
+        res.status(200).send('Password reset email sent');
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        res.status(400).send({ errorCode, errorMessage });
+      });
+  } catch (error) {
+    res.status(500).send({ error: 'Internal Server Error' });
+  }
 });
 
-//Google Authentication. 
-//This is different versus regular authentication. Once the user clicks on
-//the button, the server sends the ID, which is used to login.
-app.get('/googleauth', (req, res) => {
-  res.json({clientId: process.env.FIREBASE_CLIENT_ID});
-});
+
+
 
 //Code taken from https://firebase.google.com/docs/storage/web/upload-files and
 // https://firebase.google.com/docs/firestore/manage-data/add-data

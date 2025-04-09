@@ -1,13 +1,18 @@
 <template>
   <div class="d-flex">
-    <!-- Pass showSidebar as a prop to Sidebar -->
+    <!-- Sidebar stays fixed on the left -->
     <Sidebar :showSidebar="showSidebar" />
-    <Navbar v-if="showNavbar" />
-    <div class="flex-grow-1 p-4">
-      <router-view />
+
+    <!-- Right side: everything else -->
+    <div class="main-area flex-grow-1" style="margin-left: 250px;">
+      <Navbar v-if="showNavbar" />
+      <div class="p-4">
+        <router-view />
+      </div>
     </div>
   </div>
 </template>
+
 
 <script>
 import Sidebar from './components/SideBar.vue';
@@ -32,8 +37,8 @@ export default {
   $route(to) {
     // Hide sidebar on login, signup, and forgot password pages
     this.showSidebar = !(to.path === '/login' || to.path === '/signup' || to.path === '/forgotpassword');
-    // Show navbar only on the home page
-    this.showNavbar = to.path === '/home';
+    // Show navbar only on the home page and trash page
+    this.showNavbar = (to.path === '/home' || to.path === '/trash');
   }
 }
 

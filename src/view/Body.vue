@@ -1,37 +1,31 @@
 <template>
-  <div class="files-container p-4">
-    <!-- Header with All Files and New button -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="files-container py-4 px-3 px-md-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
       <div class="d-flex align-items-center">
-        <h1 class="mb-0 fs-4">All Files</h1>
-        <i class="bi bi-caret-down-fill ms-2 text-muted"></i>
+        <h1 class="mb-0 fs-3 fw-semibold">📁 All Files</h1>
       </div>
       <NewButton />
     </div>
-    
+
     <!-- Recent Files Section -->
-    <h6 class="text-muted mb-3">Recent Files</h6>
-    
-    <!-- Recent Files Grid -->
-    <div class="d-flex mb-4 gap-3 overflow-auto">
-      <div v-for="(file, index) in recentFiles" :key="index" class="file-card bg-light rounded p-3 text-center" style="min-width: 150px; width: 150px;">
-        <div class="file-icon mb-2">
-          <i :class="getFileIcon(file.type)" style="font-size: 32px;"></i>
+    <h5 class="text-muted mb-3">Recent Files</h5>
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 mb-5">
+      <div v-for="(file, index) in recentFiles" :key="index" class="col">
+        <div class="card h-100 shadow-sm border-0 file-card text-center p-3">
+          <i :class="getFileIcon(file.type)" class="fs-1 mb-2"></i>
+          <div class="file-name text-truncate small fw-medium" :title="file.name">{{ file.name }}</div>
         </div>
-        <div class="file-name text-truncate" style="font-size: 12px;">{{ file.name }}</div>
       </div>
     </div>
-    
-    <!-- Files Table Header -->
-    <div class="d-flex align-items-center py-2 border-bottom">
-      <div class="d-flex align-items-center" style="width: 50%;">
-        <span class="fw-bold">Name</span>
-        <i class="bi bi-caret-down-fill ms-1 text-muted small"></i>
-      </div>
-      <div style="width: 25%;" class="fw-bold">Updated</div>
-      <div style="width: 25%;" class="fw-bold">Size</div>
+
+    <!-- Table Header -->
+    <div class="d-flex align-items-center border-bottom pb-2 mb-2 text-muted fw-semibold small">
+      <div style="width: 50%;">Name</div>
+      <div style="width: 25%;">Updated</div>
+      <div style="width: 25%;">Size</div>
     </div>
-    
+
     <!-- Folders List -->
     <div class="files-list">
       <div v-for="(file, index) in files" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light cursor-pointer">
@@ -52,6 +46,7 @@
     </div>
   </div>
 </template>
+
 
 <script>
 import NewButton from '../components/NewButton.vue';
@@ -171,28 +166,27 @@ export default {
           return 'bi bi-file-earmark text-secondary';
       }
     }
-  }
+}
 }
 </script>
 
 <style scoped>
 .files-container {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-}
-
-.hover-bg-light:hover {
-  background-color: #f8f9fa;
-}
-
-.cursor-pointer {
-  cursor: pointer;
+  font-family: 'Segoe UI', Roboto, sans-serif;
 }
 
 .file-card {
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  border-radius: 12px;
 }
 
 .file-card:hover {
-  background-color: #f0f0f0;
+  background-color: #f5f5f5;
+  transform: scale(1.02);
+}
+
+.folder-row:hover {
+  background-color: #f8f9fa;
+  cursor: pointer;
 }
 </style>
