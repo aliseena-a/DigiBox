@@ -3,11 +3,6 @@
     <h4 class="mb-4" style="font-size: 45px;">box</h4>
     <ul class="nav flex-column">
       <li class="nav-item mb-2">
-        <router-link class="nav-link text-white" to="/login">
-          <i class="bi bi-box-arrow-in-right text-white me-2" style="font-size: 20px;"></i> Login
-        </router-link>
-      </li>
-      <li class="nav-item mb-2">
         <router-link 
           class="nav-link text-white" 
           to="/home"
