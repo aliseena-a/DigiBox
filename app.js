@@ -91,13 +91,15 @@ app.post('/login', (req, res) => {
   });
 });
 
-//GAuth https://firebase.google.com/docs/auth/web/google-signin
+//Google Authentication. 
+//This is different versus regular authentication. Once the user clicks on
+//the button, the server sends the ID, which is used to login.
 app.get('/googleauth', (req, res) => {
-  res.json({ clientId: process.env.FIREBASE_CLIENT_ID });
+  res.json({clientId: process.env.FIREBASE_CLIENT_ID});
 });
 
 //Code taken from https://firebase.google.com/docs/storage/web/upload-files and
-// 
+// https://firebase.google.com/docs/firestore/manage-data/add-data
 app.post('/upload', upload.single('file'), (req, res) => {
   // First, we have to parse the file from the request body.
   // We do it through Multer, as it can handle formdata and multiple
