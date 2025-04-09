@@ -7,7 +7,7 @@
           class="nav-link text-white" 
           to="/home"
           @click="navigateToPage('home')"
-          :class="{ shake: disabled === 'home ' }"
+          :class="{ shake: disabled === 'home' }"
         >
           <i class="bi bi-folder text-white me-2" style="font-size: 20px;"></i> Home
         </router-link>
