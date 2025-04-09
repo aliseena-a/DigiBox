@@ -4,22 +4,12 @@
     <ul class="nav flex-column">
       <li class="nav-item mb-2">
         <router-link class="nav-link text-white" to="/home">
-          <i class="bi bi-folder text-white me-2" style="font-size: 20px;"></i> Home
+          <i class="bi bi-box-arrow-in-right text-white me-2" style="font-size: 20px;"></i> Login
         </router-link>
       </li>
       <li class="nav-item mb-2">
         <router-link class="nav-link text-white" to="/Files">
-          <i class="bi bi-clock-fill text-white me-2" style="font-size: 20px;"></i> Files
-        </router-link>
-      </li>
-      <li class="nav-item mb-2">
-        <router-link class="nav-link text-white" to="/synched">
-          <i class="bi bi-check-circle-fill text-white me-2" style="font-size: 20px;"></i> Synched
-        </router-link>
-      </li>
-      <li class="nav-item mb-2">
-        <router-link class="nav-link text-white" to="/notes">
-          <i class="bi bi-journal text-white me-2" style="font-size: 20px;"></i> Notes
+          <i class="bi bi-house text-white me-2" style="font-size: 20px;"></i> Home
         </router-link>
       </li>
       <li class="nav-item mb-2">
@@ -27,6 +17,12 @@
           <i class="bi bi-trash text-white me-2" style="font-size: 20px;"></i> Trash
         </router-link>
       </li>
+      <li class="nav-item mb-2">
+        <router-link class="nav-link text-white" to="/notes">
+          <i class="bi bi-journal text-white me-2" style="font-size: 20px;"></i> About
+        </router-link>
+      </li>
+      
     </ul>
   </div>
 </template>
