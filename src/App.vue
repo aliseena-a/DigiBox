@@ -2,7 +2,6 @@
   <div class="d-flex">
     <!-- Conditionally render the Sidebar based on the route -->
     <Sidebar v-if="!hideSidebar" />
-    
     <div class="flex-grow-1 p-4">
       <router-view />
     </div>
