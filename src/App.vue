@@ -2,6 +2,7 @@
   <div class="d-flex">
     <!-- Pass showSidebar as a prop to Sidebar -->
     <Sidebar :showSidebar="showSidebar" />
+    <Navbar />
     <div class="flex-grow-1 p-4">
       <router-view />
     </div>
@@ -10,11 +11,13 @@
 
 <script>
 import Sidebar from './components/SideBar.vue';
+import Navbar from './components/NavBar.vue';
 
 export default {
   name: 'App',
   components: {
-    Sidebar
+    Sidebar,
+    Navbar
   },
   data() {
     return {

@@ -23,38 +23,38 @@
           {
             name: 'Aliseena Ahmar',
             role: 'Frontend Developer',
-            contribution: 'Write Whatever.',
-            image: 'src/assets/member1.jpg' // Replace with actual image paths
+            contribution: 'ID: 100870078',    
+            image: 'src/assets/member1.jpg' 
           },
           {
             name: 'Kershan Arulneswaran ',
             role: 'Backend Developer',
-            contribution: 'Write Whatever.',
-            image: 'src/assets/member2.jpg' // Replace with actual image paths
+            contribution: 'ID: 100867282',
+            image: 'src/assets/member2.jpg' 
           },
           {
             name: 'Moez Khan',
             role: 'Frontend Developer',
             contribution: 'Write Whatever.',
-            image: 'src/assets/member3.jpg' // Replace with actual image paths
+            image: 'src/assets/member3.jpg' 
           },
           {
             name: 'Haider Saleem',
             role: 'Backend Developer',
-            contribution: 'Write Whatever.',
-            image: 'src/assets/member4.jpg' // Replace with actual image paths
+            contribution: 'ID: 100870637',
+            image: 'src/assets/member4.jpg' 
           },
           {
             name: 'Simon Berhe',
             role: 'Frontend Developer',
-            contribution: 'Write Whatever.',
-            image: 'src/assets/member5.jpg' // Replace with actual image paths
+            contribution: '100866376',
+            image: 'src/assets/member5.jpg' 
           },
           {
             name: 'Smit Kalathia',
-            role: 'Frontend Developer / Backend Developer',
+            role: 'Frontend Developer',
             contribution: 'Write Whatever.',
-            image: 'src/assets/member6.jpg' // Replace with actual image paths
+            image: 'src/assets/member6.jpg' 
           }
         ]
       };
@@ -69,50 +69,56 @@
   }
   
   h1 {
-    font-size: 36px;
-    color: #333;
-    text-align: center;
-    margin-bottom: 20px;
-  }
-  
-  p {
-    font-size: 18px;
-    color: #555;
-    text-align: center;
-  }
-  
-  .members-list {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
-  }
-  
-  .member-card {
-    background-color: #f9f9f9;
-    padding: 20px;
-    border-radius: 10px;
-    width: 200px;
-    text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  }
-  
-  .member-photo {
-    width: 100%;
-    height: auto;
-    border-radius: 50%;
-    margin-bottom: 15px;
-  }
-  
-  .member-card h3 {
-    font-size: 20px;
-    color: #333;
-    margin-bottom: 10px;
-  }
-  
-  .member-card p {
-    font-size: 14px;
-    color: #777;
-  }
-  </style>
-  
+  font-size: 36px;
+  color: #333;
+  text-align: center;
+  margin-bottom: 20px;
+  margin-top: -20px;
+}
+
+p {
+  font-size: 18px;
+  color: #555;
+  text-align: center;
+}
+
+.members-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px; /* Reduce gap between cards */
+}
+
+.member-card {
+  background-color: #f9f9f9;
+  padding: 15px; /* Reduced padding for smaller cards */
+  border-radius: 10px;
+  width: 180px; /* Decrease the width of the card */
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease; /* Smooth hover effect */
+}
+
+.member-photo {
+  width: 80px; /* Reduced size of the photo */
+  height: 80px; /* Make the photo smaller */
+  border-radius: 50%;
+  margin-bottom: 10px; /* Reduced margin for compact layout */
+}
+
+.member-card h3 {
+  font-size: 18px; /* Smaller font size for names */
+  color: #333;
+  margin-bottom: 8px; /* Reduced margin */
+}
+
+.member-card p {
+  font-size: 12px; /* Smaller font size for description */
+  color: #777;
+}
+
+/* Hover effect for the member card */
+.member-card:hover {
+  transform: scale(1.05); /* Slightly enlarge the card on hover */
+}
+</style>
