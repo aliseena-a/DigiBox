@@ -29,12 +29,13 @@ export default {
     };
   },
   watch: {
-    $route(to) {
-      // Hide sidebar on login and signup pages
-      this.showSidebar = !(to.path === '/login' || to.path === '/signup' || route.path === '/forgotpassword');
-      // Hide navbar on every other page except home
-      this.showNavbar = to.path === '/home';
-    }
+  $route(to) {
+    // Hide sidebar on login, signup, and forgot password pages
+    this.showSidebar = !(to.path === '/login' || to.path === '/signup' || to.path === '/forgotpassword');
+    // Show navbar only on the home page
+    this.showNavbar = to.path === '/home';
   }
+}
+
 };
 </script>
