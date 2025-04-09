@@ -1,13 +1,18 @@
 <template>
   <div class="d-flex">
-    <!-- Pass showSidebar as a prop to Sidebar -->
+    <!-- Sidebar stays fixed on the left -->
     <Sidebar :showSidebar="showSidebar" />
-    <Navbar v-if="showNavbar" />
-    <div class="flex-grow-1 p-4">
-      <router-view />
+
+    <!-- Right side: everything else -->
+    <div class="main-area flex-grow-1" style="margin-left: 250px;">
+      <Navbar v-if="showNavbar" />
+      <div class="p-4">
+        <router-view />
+      </div>
     </div>
   </div>
 </template>
+
 
 <script>
 import Sidebar from './components/SideBar.vue';
