@@ -27,9 +27,9 @@
           class="form-control" 
           placeholder="Enter your password"
         />
-        <div class="forgot-password">
-          <a href="#">Forgot password?</a>
-        </div>
+        <div class="forgotpassword">
+       <router-link to="/forgotpassword" class="forgot-password">forgot password</router-link>
+      </div>
       </div>
       
       <button @click="login" class="login-button">Log In</button>
@@ -42,6 +42,8 @@
 </template>
 
 <script>
+import axios from 'axios';
+
 export default {
   name: 'LoginPage',
   data() {
@@ -51,15 +53,24 @@ export default {
     }
   },
   methods: {
-    login() {
-      // Login logic here
-      console.log('Logging in with:', this.email);
-      // After successful login:
-      this.$router.push('/home');
+    async login() {
+      try {
+        const response = await axios.post('http://localhost:3000/login', {
+          email: this.email,
+          password: this.password
+        });
+
+        console.log('Login successful:', response.data);
+        this.$router.push('/home');
+      } catch (error) {
+        console.error('Login failed:', error.response?.data || error.message);
+        alert(error.response?.data?.errorMessage || 'Login failed');
+      }
     }
   }
 };
 </script>
+
 
 <style scoped>
 .login-wrapper {
@@ -74,11 +85,11 @@ export default {
 
 .login-card {
   background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+  padding: 35px 40px;
   width: 100%;
-  max-width: 380px;
+  max-width: 550px;
   text-align: center;
 }
 
@@ -87,19 +98,21 @@ export default {
 }
 
 .icon {
-  width: 60px;
-  height: 60px;
+  width: 65px;
+  height: 65px;
 }
 
 h1 {
-  font-size: 24px;
+  font-size: 26px;
   margin-bottom: 25px;
   color: #333;
+  font-weight: 600;
 }
 
 .form-group {
-  margin-bottom: 20px;
+  margin-bottom: 22px;
   text-align: left;
+  position: relative;
 }
 
 label {
@@ -107,20 +120,32 @@ label {
   margin-bottom: 8px;
   font-weight: 500;
   color: #333;
+  font-size: 15px;
 }
 
 .form-control {
   width: 100%;
-  padding: 10px;
+  padding: 12px 14px;
   border: 1px solid #ddd;
-  border-radius: 4px;
+  border-radius: 8px;
   font-size: 16px;
   box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+}
+
+.forgotpassword{
+  text-align: right;
+  margin-top: 8px;
 }
 
 .forgot-password {
   text-align: right;
-  margin-top: 5px;
 }
 
 .forgot-password a {
@@ -129,26 +154,49 @@ label {
   text-decoration: none;
 }
 
+.forgot-password a:hover {
+  color: #0d6efd;
+  text-decoration: underline;
+}
+
 .login-button {
   background-color: #0d6efd;
   color: white;
   border: none;
-  border-radius: 4px;
-  padding: 12px;
+  border-radius: 8px;
+  padding: 13px;
   width: 100%;
   font-size: 16px;
+  font-weight: 500;
   cursor: pointer;
-  margin: 10px 0 20px;
+  margin: 12px 0 20px;
+  transition: all 0.2s ease;
+}
+
+.login-button:hover {
+  background-color: #0b5ed7;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(13, 110, 253, 0.2);
+}
+
+.login-button:active {
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 .signup-prompt {
-  font-size: 14px;
+  font-size: 15px;
   color: #333;
 }
+
 
 .signup-link {
   color: #0d6efd;
   text-decoration: none;
   font-weight: 500;
+}
+
+.signup-link:hover {
+  text-decoration: underline;
 }
 </style>

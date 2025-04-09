@@ -17,6 +17,7 @@ import { getAuth,
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
     GoogleAuthProvider,
+    sendPasswordResetEmail,
     signOut} from "firebase/auth";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
@@ -58,18 +59,25 @@ app.post('/register', (req, res) => {
   // Extract the body's email and password value from the client
   const email = req.body.email;
   const password = req.body.password;
+  const confirmPassword = req.body.confirmPassword;
+
+
   // Create user with email and password
-  createUserWithEmailAndPassword(auth, email, password)
-    .then((userCredential) => {
-      // Signed up 
-      const user = userCredential.user;
-      res.status(200).send('User Created');
-    })
-    .catch((error) => {
-      const errorCode = error.code;
-      const errorMessage = error.message;
-      res.status(400).send({errorCode, errorMessage});
-    });
+  if (password !== confirmPassword) {
+    return res.status(400).send('Passwords do not match');
+  } else {
+    createUserWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        // Signed up
+        const user = userCredential.user;
+        res.status(200).send('User Created');
+      })
+      .catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        res.status(400).send({ errorCode, errorMessage });
+      });
+  }
 });
 
 app.post('/login', (req, res) => {
@@ -98,6 +106,23 @@ app.post('/login', (req, res) => {
     res.status(400).send({errorCode, errorMessage});
   });
   }
+});
+
+app.post('/forgotpassword', (req, res) => {
+  console.log('Received password reset request for:', req.body.email);
+  // Extract the body's email value from the client
+  const email = req.body.email;
+  // Send password reset email (taken from docs)
+  sendPasswordResetEmail(auth, email)
+  .then(() => {
+    // Password reset email sent.
+    res.status(200).send('Password reset email sent');
+  })
+  .catch((error) => {
+    const errorCode = error.code;
+    const errorMessage = error.message;
+    res.status(400).send({errorCode, errorMessage});
+  });
 });
 
 //Google Authentication. 
@@ -198,3 +223,4 @@ app.get("/data", async (req, res) => {
   }
 });
 
+//connecting login page to the database
