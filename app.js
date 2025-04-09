@@ -166,6 +166,26 @@ app.get('/', (req, res) => {
   res.send('Hello World!')
 })
 
+// Start the server
 app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`)
-})
+  console.log(`Server listening on port ${port}`);
+});
+
+
+// retrieve data from the firebase database
+app.get("/data", async (req, res) => {
+  try {
+    const querySnapshot = await getDocs(collection(db, "files"));
+    const data = [];
+
+    querySnapshot.forEach((doc) => {
+      data.push({ id: doc.id, ...doc.data() });
+    });
+
+    res.status(200).json({ message: "Data retrieved", data });
+  } catch (error) {
+    console.error("Error getting documents:", error);
+    res.status(500).json({ message: "Failed to retrieve data" });
+  }
+});
+
