@@ -7,9 +7,19 @@
           class="nav-link text-white" 
           to="/home"
           @click="navigateToPage('home')"
-          :class="{ shake: disabled === 'home' }"
+          :class="{ shake: disabled === 'home ' }"
         >
           <i class="bi bi-folder text-white me-2" style="font-size: 20px;"></i> Home
+        </router-link>
+      </li>
+      <li class="nav-item mb-2">
+        <router-link 
+          class="nav-link text-white" 
+          to="/trash"
+          @click="navigateToPage('trash')"
+          :class="{ shake: disabled === 'trash' }"
+        >
+          <i class="bi bi-trash text-white me-2" style="font-size: 20px;"></i> Trash
         </router-link>
       </li>
       <li class="nav-item mb-2">
@@ -19,7 +29,7 @@
           @click="navigateToPage('about')"
           :class="{ shake: disabled === 'about' }"
         >
-          <i class="bi bi-award-fill text-white me-2" style="font-size: 20px;"></i> About Us
+          <i class="bi bi-award text-white me-2" style="font-size: 20px;"></i> About Us
         </router-link>
       </li>
       <li class="nav-item mb-2">

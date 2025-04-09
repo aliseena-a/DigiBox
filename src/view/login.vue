@@ -28,7 +28,7 @@
           placeholder="Enter your password"
         />
         <div class="forgotpassword">
-       <router-link to="/forgotpassword" class="forgot-password">forgot password</router-link>
+       <router-link to="/forgotpassword" class="forgot-password">Forgot password?</router-link>
       </div>
       </div>
       
