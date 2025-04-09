@@ -2,7 +2,7 @@
   <div class="d-flex">
     <!-- Pass showSidebar as a prop to Sidebar -->
     <Sidebar :showSidebar="showSidebar" />
-    <Navbar />
+    <Navbar v-if="showNavbar" />
     <div class="flex-grow-1 p-4">
       <router-view />
     </div>
@@ -21,13 +21,16 @@ export default {
   },
   data() {
     return {
-      showSidebar: true
+      showSidebar: true,
+      showNavbar: true
     };
   },
   watch: {
     $route(to) {
       // Hide sidebar on login and signup pages
       this.showSidebar = !(to.path === '/login' || to.path === '/signup');
+      // Hide navbar on every other page except home
+      this.showNavbar = to.path === '/home';
     }
   }
 };
