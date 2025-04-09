@@ -13,7 +13,7 @@
       
       <!-- Recent Files Grid -->
       <div class="d-flex mb-4 gap-3 overflow-auto">
-        <div v-for="(file, index) in recentFiles" :key="index" class="file-card bg-light rounded p-3 text-center" style="min-width: 150px; width: 150px;">
+        <div v-for="(file, index) in recentFiles" :key="index" class="file-card bg-light rounded p-3 text-center" style="min-width: 300px; width: 150px;">
           <div class="file-icon mb-2">
             <i :class="getFileIcon(file.type)" style="font-size: 32px;"></i>
           </div>

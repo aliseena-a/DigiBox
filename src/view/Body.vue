@@ -12,7 +12,7 @@
 
     <!-- Recent Files Section -->
     <h5 class="text-muted mb-3">Recent Files</h5>
-    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 mb-5">
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 mb-5" >
       <div v-for="(file, index) in recentFiles" :key="index" class="col">
         <div class="card h-100 shadow-sm border-0 file-card text-center p-3">
           <i :class="getFileIcon(file.type)" class="fs-1 mb-2"></i>
@@ -29,7 +29,7 @@
     </div>
 
     <!-- Folders List -->
-    <div v-for="(folder, index) in folders" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row">
+    <div v-for="(folder, index) in folders" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="min-width: 1300px;">   <!-- adjust min-width for size -->
       <div class="d-flex align-items-center" style="width: 50%;">
         <i class="bi bi-folder-fill text-warning me-2 fs-5"></i>
         <span class="fw-semibold">{{ folder.name }}</span>
