@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@dicebear/avatars": "^4.10.8",
+    "@dicebear/avatars-identicon-sprites": "^4.10.8",
     "axios": "^1.8.4",
     "body-parser": "^2.2.0",
     "bootstrap": "^5.3.5",
