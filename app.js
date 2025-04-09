@@ -6,8 +6,6 @@
 
 // Package imports
 import 'dotenv/config'
-import 'bootstrap/dist/css/bootstrap.min.css'
-import 'bootstrap-icons/font/bootstrap-icons.css'
 import express from 'express'
 import cors from 'cors'
 import multer from 'multer'
@@ -79,7 +77,15 @@ app.post('/login', (req, res) => {
   const email = req.body.email;
   const password = req.body.password;
 
-  //Sign in (taken from docs)
+  // Check if registered user is in firebase authentication database.
+  //
+  const check = auth().getUserByEmail(email)
+  console.log(check)
+  if (check == null) {
+    res.status(400).send('User does not exist')
+  }
+  else{
+      //Sign in (taken from docs)
   signInWithEmailAndPassword(auth, email, password)
   .then((userCredential) => {
     // Signed in 
@@ -91,6 +97,7 @@ app.post('/login', (req, res) => {
     const errorMessage = error.message;
     res.status(400).send({errorCode, errorMessage});
   });
+  }
 });
 
 //Google Authentication. 

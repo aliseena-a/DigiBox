@@ -68,6 +68,30 @@
   
         // Sign up logic here
         console.log('Signing up with:', this.email);
+        const email = this.email;
+        const password = this.password;
+
+        //Sending it to server
+        fetch('http://localhost:3000/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({email, password })
+        })
+        .then(response => {
+          if (!response.ok) {
+            return response.json().then(err => { throw err; });
+          }
+          return response.text();
+        })
+        .then(data => {
+          console.log('Success:', data);
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert("An error occurred during signup. Please try again.");
+        });
   
         // After successful signup:
         this.$router.push('/login'); // Redirect to login page
