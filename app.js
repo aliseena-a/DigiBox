@@ -1,25 +1,23 @@
 // This is an Express server that takes the commands from the client and stores
-// into one of two databases.The first database will be Firebase, which is used 
-// for authentication of the user, as well as entering a passkey for the shared 
-// drive. The second database is a SQLite database that is used to store files 
-// uploaded by users who are logged in.
+// into Firebase. We're using Authentication for user auth, Storage to save files
+// and Firestore to store the metadata of the files.
 
 // Package imports
 import 'dotenv/config'
-
 import express from 'express'
 import cors from 'cors'
 import multer from 'multer'
 
 // Firebase imports
 import { initializeApp } from 'firebase/app'
-import { getFirestore, collection, doc, addDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
+import { getFirestore, collection, doc, addDoc, getDocs, setDoc, updateDoc, query, where } from "firebase/firestore";
 import { getAuth, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
     GoogleAuthProvider,
     sendPasswordResetEmail,
-    signOut} from "firebase/auth";
+    signOut,
+    onAuthStateChanged} from "firebase/auth";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 // Initialize the app
@@ -117,13 +115,15 @@ app.post('/forgotpassword', (req, res) => {
   });
 });
 
-//GAuth https://firebase.google.com/docs/auth/web/google-signin
+//Google Authentication. 
+//This is different versus regular authentication. Once the user clicks on
+//the button, the server sends the ID, which is used to login.
 app.get('/googleauth', (req, res) => {
-  res.json({ clientId: process.env.FIREBASE_CLIENT_ID });
+  res.json({clientId: process.env.FIREBASE_CLIENT_ID});
 });
 
 //Code taken from https://firebase.google.com/docs/storage/web/upload-files and
-// 
+// https://firebase.google.com/docs/firestore/manage-data/add-data
 app.post('/upload', upload.single('file'), (req, res) => {
   // First, we have to parse the file from the request body.
   // We do it through Multer, as it can handle formdata and multiple
@@ -138,15 +138,19 @@ app.post('/upload', upload.single('file'), (req, res) => {
   const size = file.size;
 
   // User uses the body instead of file.
-  const user = req.body.user; 
+  const user = req.body.user;
+  console.log('User:', user);
 
-  // Taken from Firebase docs
+  // Taken from Firebase docs + Multer
+  // Defintion would use AI in the future to generate a description of the file automatically
+  // based on contextual info, but not enough time. This will be a placeholder for now
   const metadata = {
-    contentType: 'image/jpeg'
+    contentType: file.mimetype,
+    definition: 'This is a '+file.mimetype+' file.'
   };
 
   // Now, we can upload the file to storage and generate a URL to access it.
-  const storageRef = ref(storage, 'files/'+filename);
+  const storageRef = ref(storage, 'files/'+user+'/'+filename);
 
   //After this, we can create a blob to access the file and upload to storage. (Taken from docs)
   uploadBytes(storageRef, file.buffer).then((snapshot) => {
@@ -155,17 +159,19 @@ app.post('/upload', upload.single('file'), (req, res) => {
     .then((url) => {
       console.log('File available at', url);
 
-      // from the URL, we can create a new constant to store the file in the database.
+    // from the URL, we can create a new constant to store the file in the database.
     const fileData = {
       filename: filename,
       url: url,
       size: size,
       user: user,
+      date: new Date().toDateString(), //Best for keeping track of when user uploaded the file
+      archived: false, //Need this for Trash 
       metadata: metadata
     };
 
     // Now, we can add it to the database with setDoc
-    setDoc(doc(db, 'files', filename), fileData)
+    setDoc(doc(db, 'files/users/'+user, filename), fileData)
       .then(() => {
         // We send this as both a clog and a response to the client.
         console.log('File data added to Firestore!');
@@ -175,6 +181,55 @@ app.post('/upload', upload.single('file'), (req, res) => {
       console.error('Error uploading file:', error);
       res.status(500).send('Error uploading file');
     });
+});
+
+//https://firebase.google.com/docs/auth/web/manage-users#get_the_currently_signed-in_user
+app.get('/session', (req, res) => {
+  const user = auth.currentUser;
+  if (user) {
+    // User is signed in.
+    console.log('User is signed in:', user.uid);
+    res.status(200).send(user.uid);
+  } else {
+    // No user is signed in.
+    console.log('No user is signed in');
+    res.status(401).send('No user is signed in');
+  }
+});
+
+app.get('/files', async (req,res) => {
+  const user = req.query.user;
+  let recent_files_flag = false;
+  if (req.query.get_recent === '1') {
+    recent_files_flag = true;
+  }
+
+  console.log(recent_files_flag);
+
+  //https://firebase.google.com/docs/firestore/query-data/get-data#get_multiple_documents_from_a_collection
+  const querySnapshot = await getDocs(collection(db, 'files/users/'+user));
+  const file_array = [];
+
+  if(querySnapshot.empty) {
+    res.status(200).send(file_array);
+    console.log('No files found for user:', user);
+    return;
+  }
+
+  querySnapshot.forEach((doc) => {
+    file_array.push(doc.data());
+  });
+
+  // This flag represents whether the user wants to get recent files or all files.
+  // For this, we get the 4 most recent files from the database.
+  if (recent_files_flag == true) {
+    const recent_files = file_array.slice(-4);
+    res.status(200).send(recent_files);
+    console.log('Recent files sent');
+  } else{
+    res.status(200).send(file_array);
+    console.log('Files sent');
+  }
 });
 
 app.post('/logout', (req, res) => {
