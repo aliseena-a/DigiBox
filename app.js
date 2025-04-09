@@ -6,6 +6,8 @@
 
 // Package imports
 import 'dotenv/config'
+import 'bootstrap/dist/css/bootstrap.min.css'
+import 'bootstrap-icons/font/bootstrap-icons.css'
 import express from 'express'
 import cors from 'cors'
 import multer from 'multer'
