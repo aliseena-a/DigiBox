@@ -3,4 +3,4 @@ Haider: Backend (Authentication and Database)
 Moez: Frontend Components
 Simon: Frontend Components
 Aliseena: ???
-Smit: ???
+Smit: Frontend Components
