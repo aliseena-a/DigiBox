@@ -9,7 +9,7 @@ const routes = [
   {
     path: '/home',
     name: 'Body',
-    component: Body
+    component: Body 
   },
   {
     path: '/signup',
