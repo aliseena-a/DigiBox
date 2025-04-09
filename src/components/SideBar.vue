@@ -9,14 +9,6 @@
 
     <!-- Navigation Items -->
     <ul class="nav flex-column">
-      <li class="nav-item mb-2">
-        <router-link 
-          class="nav-link text-white" 
-          to="/home"
-          @click="navigateToPage('home')"
-          :class="{ shake: disabled === 'home' }"
-        ></router-link>
-      </li>
       <li class="nav-item" v-for="item in navItems" :key="item.page">
         <router-link
           class="nav-link text-white d-flex align-items-center"
