@@ -4,6 +4,7 @@ import Body from '../view/Body.vue'
 import signup from '../view/signup.vue'
 import about from '../view/about.vue'
 import Trash from '../view/TrashBody.vue'
+import forgotPassword from '../view/forgotPassword.vue'
 
 
 // ADD PATHS, ADJUST SIDEBAR.VUE TO MATCH & REDIRECT LINKS
@@ -32,7 +33,13 @@ const routes = [
     path: '/trash',
     name: 'Trash',
     component: Trash
+  },
+  {
+    path: '/forgotPassword',
+    name: 'forgotPassword',
+    component: forgotPassword
   }
+
 ]
 
 const router = createRouter({

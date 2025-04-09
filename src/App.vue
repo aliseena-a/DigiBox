@@ -24,7 +24,7 @@ export default {
 
     // Determine whether to hide the sidebar based on the current route
     const hideSidebar = computed(() => {
-      return route.path === '/login' || route.path === '/signup'
+      return route.path === '/login' || route.path === '/signup' || route.path === '/forgotpassword'
     })
 
     return { hideSidebar }
