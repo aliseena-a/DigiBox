@@ -26,12 +26,11 @@ export default {
             fileInput.addEventListener('change', function(event) {
                 const file = event.target.files[0];
                 if (file) {
+                    // Formdata should be used here, as JSON will not work for this
+                    // https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest_API/Using_FormData_Objects 
                     const formData = new FormData();
                     formData.append('file', file);
                     formData.append('user', user);
-
-                    console.log(formData.get('user'));
-                    console.log(formData.get('file'));
 
                     fetch('http://localhost:3000/upload', {
                         method: 'POST',

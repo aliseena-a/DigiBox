@@ -10,7 +10,7 @@ import multer from 'multer'
 
 // Firebase imports
 import { initializeApp } from 'firebase/app'
-import { getFirestore, collection, doc, addDoc, getDocs, setDoc, updateDoc } from "firebase/firestore";
+import { getFirestore, collection, doc, addDoc, getDocs, setDoc, updateDoc, query, where } from "firebase/firestore";
 import { getAuth, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
@@ -142,8 +142,8 @@ app.post('/upload', upload.single('file'), (req, res) => {
   console.log('User:', user);
 
   // Taken from Firebase docs + Multer
-  // Defintion would use AI in the future to generate a description of the file automaticaally
-  // based on contextual info. This will be a placeholder
+  // Defintion would use AI in the future to generate a description of the file automatically
+  // based on contextual info, but not enough time. This will be a placeholder for now
   const metadata = {
     contentType: file.mimetype,
     definition: 'This is a '+file.mimetype+' file.'
@@ -159,17 +159,19 @@ app.post('/upload', upload.single('file'), (req, res) => {
     .then((url) => {
       console.log('File available at', url);
 
-      // from the URL, we can create a new constant to store the file in the database.
+    // from the URL, we can create a new constant to store the file in the database.
     const fileData = {
       filename: filename,
       url: url,
       size: size,
       user: user,
+      date: new Date().toDateString(), //Best for keeping track of when user uploaded the file
+      archived: false, //Need this for Trash 
       metadata: metadata
     };
 
     // Now, we can add it to the database with setDoc
-    setDoc(doc(db, 'files/users/', user, filename), fileData)
+    setDoc(doc(db, 'files/users/'+user, filename), fileData)
       .then(() => {
         // We send this as both a clog and a response to the client.
         console.log('File data added to Firestore!');
@@ -192,6 +194,41 @@ app.get('/session', (req, res) => {
     // No user is signed in.
     console.log('No user is signed in');
     res.status(401).send('No user is signed in');
+  }
+});
+
+app.get('/files', async (req,res) => {
+  const user = req.query.user;
+  let recent_files_flag = false;
+  if (req.query.get_recent === '1') {
+    recent_files_flag = true;
+  }
+
+  console.log(recent_files_flag);
+
+  //https://firebase.google.com/docs/firestore/query-data/get-data#get_multiple_documents_from_a_collection
+  const querySnapshot = await getDocs(collection(db, 'files/users/'+user));
+  const file_array = [];
+
+  if(querySnapshot.empty) {
+    res.status(200).send(file_array);
+    console.log('No files found for user:', user);
+    return;
+  }
+
+  querySnapshot.forEach((doc) => {
+    file_array.push(doc.data());
+  });
+
+  // This flag represents whether the user wants to get recent files or all files.
+  // For this, we get the 4 most recent files from the database.
+  if (recent_files_flag == true) {
+    const recent_files = file_array.slice(-4);
+    res.status(200).send(recent_files);
+    console.log('Recent files sent');
+  } else{
+    res.status(200).send(file_array);
+    console.log('Files sent');
   }
 });
 
