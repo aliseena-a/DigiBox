@@ -1,71 +1,55 @@
 <template>
-  <div class="files-container p-4">
-    <!-- Header with All Files and New button -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+  <div class="files-container py-4 px-3 px-md-5">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
       <div class="d-flex align-items-center">
-        <h1 class="mb-0 fs-4">All Files</h1>
-        <i class="bi bi-caret-down-fill ms-2 text-muted"></i>
+        <h1 class="mb-0 fs-3 fw-semibold">📁 All Files</h1>
       </div>
-      <button class="btn btn-outline-secondary rounded-3 px-3">
-        New <i class="bi bi-plus ms-1"></i>
+      <button class="btn btn-primary shadow-sm d-flex align-items-center gap-1">
+        <i class="bi bi-plus-lg"></i> New
       </button>
     </div>
-    
+
     <!-- Recent Files Section -->
-    <h6 class="text-muted mb-3">Recent Files</h6>
-    
-    <!-- Recent Files Grid -->
-    <div class="d-flex mb-4 gap-3 overflow-auto">
-      <div v-for="(file, index) in recentFiles" :key="index" class="file-card bg-light rounded p-3 text-center" style="min-width: 150px; width: 150px;">
-        <div class="file-icon mb-2">
-          <i :class="getFileIcon(file.type)" style="font-size: 32px;"></i>
+    <h5 class="text-muted mb-3">Recent Files</h5>
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 mb-5">
+      <div v-for="(file, index) in recentFiles" :key="index" class="col">
+        <div class="card h-100 shadow-sm border-0 file-card text-center p-3">
+          <i :class="getFileIcon(file.type)" class="fs-1 mb-2"></i>
+          <div class="file-name text-truncate small fw-medium" :title="file.name">{{ file.name }}</div>
         </div>
-        <div class="file-name text-truncate" style="font-size: 12px;">{{ file.name }}</div>
       </div>
     </div>
-    
-    <!-- Files Table Header -->
-    <div class="d-flex align-items-center py-2 border-bottom">
-      <div class="d-flex align-items-center" style="width: 50%;">
-        <span class="fw-bold">Name</span>
-        <i class="bi bi-caret-down-fill ms-1 text-muted small"></i>
-      </div>
-      <div style="width: 25%;" class="fw-bold">Updated</div>
-      <div style="width: 25%;" class="fw-bold">Size</div>
+
+    <!-- Table Header -->
+    <div class="d-flex align-items-center border-bottom pb-2 mb-2 text-muted fw-semibold small">
+      <div style="width: 50%;">Name</div>
+      <div style="width: 25%;">Updated</div>
+      <div style="width: 25%;">Size</div>
     </div>
-    
+
     <!-- Folders List -->
-    <div class="files-list">
-      <div v-for="(folder, index) in folders" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light cursor-pointer">
-        <div class="d-flex align-items-center" style="width: 50%;">
-          <i class="bi bi-folder-fill text-warning me-2" style="font-size: 24px;"></i>
-          <span>{{ folder.name }}</span>
-        </div>
-        <div style="width: 25%;">{{ folder.updated }}</div>
-        <div style="width: 25%;" class="d-flex justify-content-between">
-          <span>{{ folder.size }}</span>
-          <div class="dropdown">
-            <button class="btn btn-sm text-muted" type="button" data-bs-toggle="dropdown">
-              <i class="bi bi-three-dots"></i>
-            </button>
-          </div>
-        </div>
+    <div v-for="(folder, index) in folders" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row">
+      <div class="d-flex align-items-center" style="width: 50%;">
+        <i class="bi bi-folder-fill text-warning me-2 fs-5"></i>
+        <span class="fw-semibold">{{ folder.name }}</span>
+      </div>
+      <div style="width: 25%;">{{ folder.updated }}</div>
+      <div style="width: 25%;" class="d-flex justify-content-between align-items-center">
+        <span>{{ folder.size }}</span>
+        <i class="bi bi-three-dots-vertical text-muted cursor-pointer"></i>
       </div>
     </div>
   </div>
 </template>
+
 
 <script>
 export default {
   name: 'FilesBrowser',
   data() {
     return {
-      recentFiles: [
-        { name: '2016-01-22 11.jpg', type: 'image' },
-        { name: '2016-01-14 01.jpg', type: 'image' },
-        { name: 'mike.webdoc.html', type: 'code' },
-        { name: '2016-01-19 02.pdf', type: 'pdf' }
-      ],
+      recentFiles: [],
       folders: [
         { name: 'My Box Notes', updated: 'Today by Ji Duff', size: '0 Files' },
         { name: 'Default Sync Folder', updated: 'Oct 17, 2024', size: '0 Files' },
@@ -88,29 +72,41 @@ export default {
         default:
           return 'bi bi-file-earmark text-secondary';
       }
+    },
+    async fetchRecentFiles() {
+      try {
+        const res = await fetch('http://localhost:3000/api/files');
+        if (!res.ok) throw new Error('Failed to fetch files');
+        const data = await res.json();
+        this.recentFiles = data;
+      } catch (error) {
+        console.error('Error loading files:', error);
+      }
     }
+  },
+  mounted() {
+    this.fetchRecentFiles();
   }
 }
 </script>
 
 <style scoped>
 .files-container {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-}
-
-.hover-bg-light:hover {
-  background-color: #f8f9fa;
-}
-
-.cursor-pointer {
-  cursor: pointer;
+  font-family: 'Segoe UI', Roboto, sans-serif;
 }
 
 .file-card {
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  border-radius: 12px;
 }
 
 .file-card:hover {
-  background-color: #f0f0f0;
+  background-color: #f5f5f5;
+  transform: scale(1.02);
+}
+
+.folder-row:hover {
+  background-color: #f8f9fa;
+  cursor: pointer;
 }
 </style>
