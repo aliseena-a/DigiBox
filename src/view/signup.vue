@@ -40,7 +40,7 @@
           />
         </div>
         
-        <button @click="signup" class="login-button">Sign Up</button>
+        <button @click="register" class="login-button">Sign Up</button>
         
         <div class="signup-prompt">
           Already have an account? <router-link to="/login" class="signup-link">Login</router-link>
@@ -50,31 +50,37 @@
   </template>
   
   <script>
-  export default {
-    name: 'SignupPage',
-    data() {
-      return {
-        email: '',
-        password: '',
-        confirmPassword: ''
-      }
-    },
-    methods: {
-      signup() {
-        if (this.password !== this.confirmPassword) {
-          alert("Passwords do not match!");
-          return;
-        }
-  
-        // Sign up logic here
-        console.log('Signing up with:', this.email);
-  
-        // After successful signup:
-        this.$router.push('/login'); // Redirect to login page
+import axios from 'axios';
+
+export default {
+  name: 'RegisterPage',
+  data() {
+    return {
+      email: '',
+      password: '',
+      confirmPassword: ''
+    }
+  },
+  methods: {
+    async register() {
+      try {
+        const response = await axios.post('http://localhost:3000/register', {
+          email: this.email,
+          password: this.password,
+          confirmPassword: this.confirmPassword
+        });
+
+        console.log('Registration successful:', response.data);
+        this.$router.push('/login');
+      } catch (error) {
+        console.error('Registration failed:', error.response?.data || error.message);
+        alert(error.response?.data || 'Registration failed');
       }
     }
-  };
-  </script>
+  }
+};
+</script>
+
   
   <style scoped>
 .login-wrapper {
