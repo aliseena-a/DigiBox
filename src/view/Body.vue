@@ -6,9 +6,7 @@
         <h1 class="mb-0 fs-4">All Files</h1>
         <i class="bi bi-caret-down-fill ms-2 text-muted"></i>
       </div>
-      <button class="btn btn-outline-secondary rounded-3 px-3">
-        New <i class="bi bi-plus ms-1"></i>
-      </button>
+      <NewButton />
     </div>
     
     <!-- Recent Files Section -->
@@ -56,8 +54,14 @@
 </template>
 
 <script>
+import NewButton from '../components/NewButton.vue';
+
 export default {
   name: 'FilesBrowser',
+  components: {
+    NewButton
+  },
+  // For this, we have to return all the files based on the firestore 'files/user' collection.
   data() {
     return {
       recentFiles: [

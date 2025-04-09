@@ -1,8 +1,6 @@
 // This is an Express server that takes the commands from the client and stores
-// into one of two databases.The first database will be Firebase, which is used 
-// for authentication of the user, as well as entering a passkey for the shared 
-// drive. The second database is a SQLite database that is used to store files 
-// uploaded by users who are logged in.
+// into Firebase. We're using Authentication for user auth, Storage to save files
+// and Firestore to store the metadata of the files.
 
 // Package imports
 import 'dotenv/config'
@@ -18,7 +16,8 @@ import { getAuth,
     signInWithEmailAndPassword, 
     GoogleAuthProvider,
     sendPasswordResetEmail,
-    signOut} from "firebase/auth";
+    signOut,
+    onAuthStateChanged} from "firebase/auth";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 
 // Initialize the app
@@ -85,15 +84,7 @@ app.post('/login', (req, res) => {
   const email = req.body.email;
   const password = req.body.password;
 
-  // Check if registered user is in firebase authentication database.
-  //
-  const check = auth().getUserByEmail(email)
-  console.log(check)
-  if (check == null) {
-    res.status(400).send('User does not exist')
-  }
-  else{
-      //Sign in (taken from docs)
+  //Sign in (taken from docs)
   signInWithEmailAndPassword(auth, email, password)
   .then((userCredential) => {
     // Signed in 
@@ -105,7 +96,6 @@ app.post('/login', (req, res) => {
     const errorMessage = error.message;
     res.status(400).send({errorCode, errorMessage});
   });
-  }
 });
 
 app.post('/forgotpassword', (req, res) => {
@@ -148,15 +138,19 @@ app.post('/upload', upload.single('file'), (req, res) => {
   const size = file.size;
 
   // User uses the body instead of file.
-  const user = req.body.user; 
+  const user = req.body.user;
+  console.log('User:', user);
 
-  // Taken from Firebase docs
+  // Taken from Firebase docs + Multer
+  // Defintion would use AI in the future to generate a description of the file automaticaally
+  // based on contextual info. This will be a placeholder
   const metadata = {
-    contentType: 'image/jpeg'
+    contentType: file.mimetype,
+    definition: 'This is a '+file.mimetype+' file.'
   };
 
   // Now, we can upload the file to storage and generate a URL to access it.
-  const storageRef = ref(storage, 'files/'+filename);
+  const storageRef = ref(storage, 'files/'+user+'/'+filename);
 
   //After this, we can create a blob to access the file and upload to storage. (Taken from docs)
   uploadBytes(storageRef, file.buffer).then((snapshot) => {
@@ -175,7 +169,7 @@ app.post('/upload', upload.single('file'), (req, res) => {
     };
 
     // Now, we can add it to the database with setDoc
-    setDoc(doc(db, 'files', filename), fileData)
+    setDoc(doc(db, 'files/users/', user, filename), fileData)
       .then(() => {
         // We send this as both a clog and a response to the client.
         console.log('File data added to Firestore!');
@@ -185,6 +179,20 @@ app.post('/upload', upload.single('file'), (req, res) => {
       console.error('Error uploading file:', error);
       res.status(500).send('Error uploading file');
     });
+});
+
+//https://firebase.google.com/docs/auth/web/manage-users#get_the_currently_signed-in_user
+app.get('/session', (req, res) => {
+  const user = auth.currentUser;
+  if (user) {
+    // User is signed in.
+    console.log('User is signed in:', user.uid);
+    res.status(200).send(user.uid);
+  } else {
+    // No user is signed in.
+    console.log('No user is signed in');
+    res.status(401).send('No user is signed in');
+  }
 });
 
 app.post('/logout', (req, res) => {
