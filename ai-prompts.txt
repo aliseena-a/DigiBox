@@ -4,7 +4,17 @@ Solving problems with my routers
 Problems with my D3.vue not fetching files correctly from backend
 Problem with my dark Mode doesn't ensure all texts are readable during dark
 
-KERSH:
+KERSH: (Claude 3.7 Thinking used in All)
+--body.vue
+this.getRecentFiles(),
+when calling this, should the output be like
+[{ name: 'My Box Notes', updated: 'Today by Ji Duff', size: '0 Files' }],
+or do I have to make this manually? Do not give me code, I just need the explanation.
+
+{name: 'CV_Report.pdf', type: 'pdf', download_url: "blah blah"},
+why does this not work, but
+{ name: '2016-01-22 11.jpg', type: 'image' },
+does
 
 SIMON:
 

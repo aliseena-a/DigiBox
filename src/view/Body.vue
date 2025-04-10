@@ -28,17 +28,18 @@
       <div class="header-size">Size</div>
       </div>
 
-      <!-- Folders List -->
-      <div v-for="(file, index) in files" :key="index" class="table-row">
-      <div class="row-name">
-        <i :class="getFileIcon(file.type)" class="row-icon"></i>
-        <span class="row-text">{{ file.name }}</span>
-      </div>
-      <div class="row-updated">{{ file.date }}</div>
-      <div class="row-size" style="display: flex; justify-content: space-between; align-items: center;">
-        <div style="flex: 1; text-align: center;">{{ file.size }}</div>
-        <i class="bi bi-three-dots-vertical options-icon"></i>
-      </div>
+      <!-- Files List -->
+      <div v-for="(file, index) in files" :key="index" class="table-row">  
+        <div class="row-name">
+          <i :class="getFileIcon(file.type)" class="row-icon"></i>
+          <span class="row-text">{{ file.name }}</span>
+        </div>
+        <div class="row-updated">{{ file.date }}</div>
+        <div class="row-size">
+          <span>{{ file.size }}</span>
+          <Dropdown :fileIndex="index" :isOpen="dropdownIndex === index" @toggle="toggleDropdown" @delete="deleteFile"
+          @download="downloadFile" @rename="renameFile" />
+        </div>
       </div>
     </div>
   </div>
@@ -46,21 +47,24 @@
 
 <script>
 import NewButton from '../components/NewButton.vue';
+import Dropdown from '../components/Dropdown.vue';
 import axios from 'axios';
 
 export default {
   name: 'FilesBrowser',
   components: {
-    NewButton
+    NewButton,
+    Dropdown
   },
   data() {
     return {
       user: null,
       recentFiles: [],
       files: [],
+      dropdownIndex: null
     }
   },
-  async created(){
+  async created() {
     await this.loadStuff();
   },
   methods: {
@@ -73,6 +77,7 @@ export default {
 
     async getSession() {
       try {
+        // We have to get the email of the current user from the session.
         const response = await axios.get('http://localhost:3000/session');
         console.log('Session data:', response.data);
         return response.data
@@ -80,9 +85,10 @@ export default {
         console.error('Error fetching session:', error);
       }
     },
-    
+
+    //Code to get files
     async getFiles() {
-      try{
+      try {
         const response = await axios.get('http://localhost:3000/files', {
           params: {
             user: this.user,
@@ -97,20 +103,21 @@ export default {
             name: file.filename,
             type: this.simplifyType(file.metadata.contentType),
             date: file.date,
-            size: Math.round(file.size/1024)+'KB',
+            size: Math.round(file.size / 1024) + 'KB',
             download_url: file.url
           };
         });
 
         console.log('Files:', files);
+
         return files;
-      }catch (error) {
+      } catch (error) {
         console.error('Error fetching files:', error);
       }
     },
 
     async getRecentFiles() {
-      try{
+      try {
         const response = await axios.get('http://localhost:3000/files', {
           params: {
             user: this.user,
@@ -128,9 +135,10 @@ export default {
           };
         });
 
-        console.log('Files:', files);   
+        console.log('Files:', files);
+
         return files;
-      }catch (error) {
+      } catch (error) {
         console.error('Error fetching files:', error);
       }
     },
@@ -138,9 +146,9 @@ export default {
     simplifyType(type) {
       if (type.startsWith('image/')) {
         return 'image';
-      } else if(type.includes('pdf')) {
+      } else if (type.includes('pdf')) {
         return 'pdf';
-      } else if(type.includes('html')) {
+      } else if (type.includes('html')) {
         return 'code';
       } else {
         return '';
@@ -148,7 +156,7 @@ export default {
     },
 
     getFileIcon(type) {
-      switch(type) {
+      switch (type) {
         case 'image':
           return 'bi bi-file-earmark-image text-success';
         case 'code':
@@ -158,7 +166,118 @@ export default {
         default:
           return 'bi bi-file-earmark text-secondary';
       }
-    }
+    },
+    toggleDropdown(index) {
+      this.dropdownIndex = this.dropdownIndex === index ? null : index;
+      event.stopPropagation(); // Prevent the click from bubbling up
+    },
+
+    // Delete file handler
+    async deleteFile(index) {
+      this.file = this.files[index];
+      this.filename = this.file.name;
+      console.log(`Deleting file: ${this.filename}`);
+
+      try {
+        const request = await axios.get('http://localhost:3000/delete', {
+          params: {
+            user: this.user,
+            filename: this.filename,
+            in_trash: '0'
+          }
+        });
+        console.log('Success!');
+        this.$router.go() //Refresh
+      } catch (error) {
+        console.error('Error deleting file:', error);
+      }
+    },
+
+    // Download file handler
+    async downloadFile(index) {
+      this.file = this.files[index];
+      this.filename = this.file.name;
+      console.log(`Download file: ${this.filename}`);
+
+      //try catch request to download the file
+      try {
+        const response = await axios.get('http://localhost:3000/download', {
+          params: {
+            user: this.user,
+            filename: this.filename
+          }
+        });
+        console.log('Download response:', response.data);
+
+        //Now, we have to download the file using the url we got from the response.
+        //For this, we need a link element and set the href to the url we got from the response.
+        const link = document.createElement('a');
+        link.href = response.data;
+
+        // This just "appends" it and then removes it, so it doesn't show up in the DOM.
+        document.body.appendChild(link);
+        link.setAttribute('download', this.filename);
+        link.click();
+        document.body.removeChild(link);
+
+      } catch (error) {
+        console.error('Error downloading file:', error);
+      }
+    },
+
+    // Rename file handler
+    async renameFile(index) {
+      this.file = this.files[index];
+      this.filename = this.file.name;
+      this.newfilename = this.filename;
+      console.log(`Renaming file: ${this.filename}`);
+
+      //TO FRONTEND PEOPLE: Make it look nicer, put it at the top of the screen or smth.
+      const text = document.createElement('input');
+      text.type = 'text';
+      document.body.appendChild(text);
+      text.focus();
+      text.select();
+      // When the user clicks enter, it becomes the new name.
+      //Request time!
+      try {
+        this.newfilename = await new Promise((resolve) => {
+          text.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+              resolve(text.value);
+              document.body.removeChild(text); // Remove the input field after renaming
+            }
+          });
+        });
+
+        console.log('New filename:', this.newfilename);
+        console.log('Old filename:', this.filename);
+        console.log('User:', this.user);
+        const request = await axios.post('http://localhost:3000/rename', {
+            user: this.user,
+            oldName: this.filename,
+            newName: this.newfilename
+        });
+        console.log('Successfully renamed to:', request.data);
+        this.$router.go() //Refresh
+      } catch (error) {
+        console.error('Error renaming file:', error);
+      }
+    },
+
+    // Close dropdown when clicking outside
+    handleClickOutside(event) {
+      if (this.dropdownIndex !== null && !event.target.closest('.dropdown')) {
+        this.dropdownIndex = null;
+      }
+    },
+  },
+  mounted() {
+    document.addEventListener('click', this.handleClickOutside);
+  },
+  beforeUnmount() {
+    // Remove event listener when component is destroyed
+    document.removeEventListener('click', this.handleClickOutside);
   }
 }
 </script>
@@ -276,6 +395,12 @@ export default {
 .table-row:hover {
   background-color: #f8f9fa;
   cursor: pointer;
+}
+
+.row-size{
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 /* Dark mode styles */

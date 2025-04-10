@@ -1,6 +1,6 @@
-Kersh: Backend (Authentication and Database)
-Haider: Backend (Authentication and Database)
-Moez: Frontend Components
-Simon: Frontend Components
+Kersh: Setup, Upload, Session, Files, Rename, Download, Delete, Restore, Implemented calls in Frontend
+Haider: Register, Upload, Helper functions for Register and Upload
+Moez: Frontend Components ??? 
+Simon: Frontend Components ???
 Aliseena: ???
-Smit: Frontend Components
+Smit: Frontend Components ???
