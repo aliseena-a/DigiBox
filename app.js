@@ -9,13 +9,15 @@ import cors from 'cors'
 import multer from 'multer'
 
 // Firebase imports
+// I'm citing documentation based on which APIs we're using for that specific API callng 
+// This isn't the same as just straight up copy and paste, as we're using the APIs in a different way,
+// but I'm still citing them for the sake of transparency.
 import { initializeApp } from 'firebase/app'
 import { getFirestore, collection, doc, getDocs, getDoc, setDoc, deleteDoc } from "firebase/firestore";
 import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  GoogleAuthProvider,
   sendPasswordResetEmail,
   signOut
 } from "firebase/auth";
@@ -28,7 +30,7 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
-const upload = multer()
+const upload = multer() //This is important for files
 
 //Set port
 const port = 3000
@@ -45,13 +47,10 @@ const firebaseConfig = {
   measurementId: process.env.FIREBASE_MEASUREMENT_ID
 };
 
-// Initialize Firebase
+// Initialize Firebase, Firestore, Storage and Auth
 const fbApp = initializeApp(firebaseConfig);
 const db = getFirestore(fbApp);
 const storage = getStorage(fbApp);
-
-//Taken From Firebase Docs https://firebase.google.com/docs/auth/web/password-auth
-const provider = new GoogleAuthProvider();
 const auth = getAuth();
 
 // Helper function for email validation
@@ -93,7 +92,8 @@ app.post('/register', async (req, res) => {
   }
 
   try {
-    // Create user with email and password
+    // Create user with email and password fn
+    // https://firebase.google.com/docs/auth/web/password-auth
     createUserWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
         const user = userCredential.user;
@@ -124,6 +124,7 @@ app.post('/login', (req, res) => {
   }
 
   // Sign in with email and password
+  // https://firebase.google.com/docs/auth/web/password-auth
   signInWithEmailAndPassword(auth, email, password)
     .then((userCredential) => {
       const user = userCredential.user;
@@ -154,6 +155,7 @@ app.post('/forgotpassword', async (req, res) => {
   // Check if email exists before sending reset email
   try {
     // Send password reset email
+    // https://firebase.google.com/docs/auth/web/manage-users
     sendPasswordResetEmail(auth, email)
       .then(() => {
         res.status(200).send('Password reset email sent');
@@ -168,8 +170,7 @@ app.post('/forgotpassword', async (req, res) => {
   }
 });
 
-//Code taken from https://firebase.google.com/docs/storage/web/upload-files and
-// https://firebase.google.com/docs/firestore/manage-data/add-data
+//Upload call, used to upload a file to Firebase Storage and Firestore
 app.post('/upload', upload.single('file'), (req, res) => {
   // First, we have to parse the file from the request body.
   // We do it through Multer, as it can handle formdata and multiple
@@ -187,15 +188,14 @@ app.post('/upload', upload.single('file'), (req, res) => {
   const user = req.body.user;
   console.log('User:', user);
 
-  // Taken from Firebase docs + Multer
-  // Defintion would use AI in the future to generate a description of the file automatically
-  // based on contextual info, but not enough time. This will be a placeholder for now
+  // This is the metadata for the file, which is used to store information about the file.
   const metadata = {
     contentType: file.mimetype,
     definition: 'This is a ' + file.mimetype + ' file.'
   };
 
   // Now, we can upload the file to storage and generate a URL to access it.
+  // https://firebase.google.com/docs/storage/web/upload-files
   const storageRef = ref(storage, 'files/' + user + '/' + filename);
 
   //After this, we can create a blob to access the file and upload to storage. (Taken from docs)
@@ -218,6 +218,7 @@ app.post('/upload', upload.single('file'), (req, res) => {
       };
 
       // Now, we can add it to the database with setDoc
+      // https://firebase.google.com/docs/firestore/manage-data/add-data
       setDoc(doc(db, 'files/users/' + user, filename), fileData)
         .then(() => {
           // We send this as both a clog and a response to the client.
@@ -231,7 +232,7 @@ app.post('/upload', upload.single('file'), (req, res) => {
 });
 
 //Gets currently signed in user and grabs their ID
-//https://firebase.google.com/docs/auth/web/manage-users#get_the_currently_signed-in_user
+//https://firebase.google.com/docs/auth/web/manage-users
 app.get('/session', (req, res) => {
   const user = auth.currentUser;
   if (user) {
@@ -241,7 +242,7 @@ app.get('/session', (req, res) => {
   } else {
     // No user is signed in.
     console.log('No user is signed in');
-    res.status(401).send('No user is signed in');
+    res.status(400).send('No user is signed in');
   }
 });
 
@@ -261,11 +262,14 @@ app.get('/files', async (req, res) => {
   console.log(recent_files_flag);
   console.log(archive_flag);
 
-  //https://firebase.google.com/docs/firestore/query-data/get-data#get_multiple_documents_from_a_collection
+  //https://firebase.google.com/docs/firestore/query-data/get-data
   const querySnapshot = await getDocs(collection(db, 'files/users/' + user));
+
+  // Need arrays to separate files and archived files
   let file_array = [];
   const archive_array = [];
 
+  //If there's no files, we send an empty array to the client.
   if (querySnapshot.empty) {
     res.status(200).send(file_array);
     console.log('No files found for user:', user);
@@ -287,7 +291,7 @@ app.get('/files', async (req, res) => {
   }
 
   // This flag represents whether the user wants to get recent files or all files.
-  // For this, we get the 4 most recent files from the database.
+  // For this, we get the 5 latest files from the array, according to how they were uploaded.
   if (recent_files_flag == true) {
     const recent_files = file_array.slice(-5);
     res.status(200).send(recent_files);
@@ -306,6 +310,8 @@ app.post('/rename', async (req, res) => {
   console.log('New Name:', newName);
 
   //Using the same function as upload, we can rename the file in the database.
+  // https://firebase.google.com/docs/firestore/manage-data/add-data
+  // https://firebase.google.com/docs/firestore/query-data/get-data
   const fileRef = doc(db, 'files/users/' + user, oldName);
   const fileSnapshot = await getDoc(fileRef);
 
@@ -318,35 +324,42 @@ app.post('/rename', async (req, res) => {
   //grab data from the old file to keep in new
   const oldFile = fileSnapshot.data();
   const newFile = {
-    ...oldFile,
+    ...oldFile, // ... = copying all the data from the old file
     filename: newName,
-    date: new Date().toDateString()
+    date: new Date().toDateString() // Update the date to the current date
   }
 
-  //Storage refs
+  // Storage refs
+  // https://firebase.google.com/docs/storage/web/upload-files 
   const storageRef = ref(storage, 'files/' + user + '/' + oldName);
   const newStorageRef = ref(storage, 'files/' + user + '/' + newName);
 
-  // https://firebase.google.com/docs/firestore/manage-data/add-data#set_a_document
+  // Firebase API Calls: https://firebase.google.com/docs/firestore/manage-data
+  // https://firebase.google.com/docs/storage/web
+  // Rest is my own.
      try{
       // Delete the old file from storage
+      // We must keep the same url, so we grab it and make a new blob
       const url = oldFile.url;
       const response = await fetch(url);
       const blob = await response.blob();
 
+      // Uploaded file
       await uploadBytes(newStorageRef, blob);
 
       //Now, we can delete the old file from storage
       await deleteObject(storageRef);
       console.log('Old file deleted from storage!');
 
+      //Extract the metadata URL from the new reference and store to file
       const newURL = await getDownloadURL(newStorageRef);
       newFile.url = newURL;
 
-      await setDoc(doc(db, 'files/users/' + user, newName), newFile, { merge: true });
-      console.log('File has been renamed successfully!');
-
+      //set a new doc with the new name and data and deleting the other one
+      await setDoc(doc(db, 'files/users/' + user, newName), newFile);
       deleteDoc(fileRef);
+
+      console.log('File has been renamed successfully!');
       res.status(200).send('File has been renamed successfully!');
      }catch(error){
       console.error('Error renaming file:', error);
@@ -364,9 +377,17 @@ app.post('/rename', async (req, res) => {
       console.log('Filename:', filename);
 
       // Get the file URL from Firestore
+      // https://firebase.google.com/docs/firestore/query-data/get-data
       const fileRef = doc(db, 'files/users/' + user, filename);
       const fileDoc = await getDoc(fileRef);
+      
+      //check if the file actually exists
+      if (!fileDoc.exists()) {
+        console.log('No document exists!');
+        return res.status(404).send('File not found');
+      }
 
+      //Extract the URL
       const url = fileDoc.data().url;
       res.status(200).send(url);
       console.log('File URL:', url);
@@ -389,11 +410,15 @@ app.post('/rename', async (req, res) => {
 
     console.log('Archived:', archived);
 
+    //References
+    // https://firebase.google.com/docs/firestore/query-data/get-data
+    // https://firebase.google.com/docs/storage/web/upload-files
     const fileRef = doc(db, 'files/users/' + user, filename);
     const storageRef = ref(storage, 'files/' + user + '/' + filename);
 
     if (archived == false) {
       // Now, for this, we update the doc.
+      // https://firebase.google.com/docs/firestore/manage-data/add-data
       setDoc(fileRef, { archived: true }, { merge: true })
         .then(() => {
           console.log('File has been archived!');
@@ -403,11 +428,12 @@ app.post('/rename', async (req, res) => {
           res.status(500).send('Error archiving file');
         });
     } else {
-      //https://firebase.google.com/docs/storage/web/delete-files#delete_a_file
+      //https://firebase.google.com/docs/storage/web/delete-files
       deleteObject(storageRef).then(() => {
         console.log('File deleted from storage!');
 
         // File deletion for Firestore
+        //https://firebase.google.com/docs/firestore/manage-data/delete-data
         deleteDoc(fileRef).then(() => {
           console.log('File has officially been deleted!');
           res.status(200).send('File has officially been deleted!');
@@ -428,6 +454,7 @@ app.post('/rename', async (req, res) => {
     const fileRef = doc(db, 'files/users/' + user, filename);
 
     // Now, for this, we update the doc.
+    // https://firebase.google.com/docs/firestore/manage-data/add-data
     setDoc(fileRef, { archived: false }, { merge: true })
       .then(() => {
         console.log('File has been restored!');
