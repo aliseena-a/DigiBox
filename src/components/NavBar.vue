@@ -8,11 +8,20 @@
           class="form-control"
           placeholder="Search..."
           v-model="searchQuery"
+          @input="filterItems" 
+          @keydown.enter="handleSearch"
         />
-        <button class="btn btn-primary" type="button">
+        <button class="btn btn-primary" type="button" @click="handleSearch">
           <i class="bi bi-search"></i>
         </button>
       </div>
+
+      <!-- Dropdown list -->
+      <ul v-if="filteredItems.length && searchQuery" class="dropdown-list">
+        <li v-for="item in filteredItems" :key="item" @click="selectItem(item)">
+          {{ item }}
+        </li>
+      </ul>
     </div>
 
     <!-- Right-Aligned Icons -->
@@ -25,6 +34,9 @@
   </div>
 </template>
 
+
+
+
 <script>
 export default {
   name: "NavBar",
@@ -33,6 +45,8 @@ export default {
       searchQuery: "",
       isDarkMode: false,
       iconAnimating: false,
+      items: ["Apple", "Banana", "Orange", "Pineapple", "Strawberry", "Grapes", "Mango"], // Example items
+      filteredItems: [], // Items that match the search query
     };
   },
   mounted() {
@@ -43,6 +57,13 @@ export default {
     }
   },
   methods: {
+    handleSearch() {
+      if (this.searchQuery.trim()) {
+        // Perform the actual search logic here (e.g., filtering data, API call)
+        console.log(`Searching for: ${this.searchQuery}`);
+        // You can replace this with actual search functionality
+      }
+    },
     handleDarkModeClick() {
       this.iconAnimating = true;
       this.toggleDarkMode();
@@ -55,9 +76,26 @@ export default {
       document.body.classList.toggle("dark-mode", this.isDarkMode);
       localStorage.setItem("darkMode", this.isDarkMode);
     },
+    filterItems() {
+      // Filter items based on search query
+      if (this.searchQuery) {
+        this.filteredItems = this.items.filter(item =>
+          item.toLowerCase().includes(this.searchQuery.toLowerCase())
+        );
+      } else {
+        this.filteredItems = [];
+      }
+    },
+    selectItem(item) {
+      this.searchQuery = item; // Populate search bar with the selected item
+      this.filteredItems = [];  // Clear dropdown list after selection
+    },
   },
 };
 </script>
+
+
+
 
 <style scoped>
 .navbar-container {
@@ -97,6 +135,47 @@ input {
 button {
   background-color: #007bff;
 }
+
+.search-bar-wrapper {
+  margin-left: auto;
+  margin-right: 2rem;
+  width: 400px; /* width of the search input */
+  position: relative; /* Required to position the dropdown relative to the search bar */
+}
+
+.dropdown-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: white;
+  border: 1px solid #ddd;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1060; /* Ensure it appears above other content */
+  border-radius: 5px;
+  width: 90%; /* Match the width of the search input */
+  box-sizing: border-box; /* Ensures padding and borders are included in the width */
+}
+
+.dropdown-list li {
+  padding: 10px;
+  cursor: pointer;
+}
+
+.dropdown-list li:hover {
+  background-color: #f0f0f0;
+  color: #007bff; /* Add hover color for clarity */
+}
+
+.dropdown-list li.selected {
+  background-color: #007bff;
+  color: white;
+}
+
 </style>
 
 <style>
@@ -132,6 +211,20 @@ body.dark-mode button {
 /* icons */
 body.dark-mode i {
   color: #f1f1f1;
+}
+
+body.dark-mode .dropdown-list {
+  background-color: #333;
+  border: 1px solid #444;
+}
+
+body.dark-mode .dropdown-list li {
+  color: #f1f1f1;
+}
+
+body.dark-mode .dropdown-list li:hover {
+  background-color: #555;
+  color: #007bff;
 }
 
 /* ensures all text elements bright in dark mode */

@@ -26,7 +26,7 @@
       <div style="width: 25%;">Size</div>
     </div>
 
-    <!-- Folders List -->
+    <!-- Files List -->
     <div v-for="(file, index) in files" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="min-width: 1300px;">   <!-- adjust min-width for size -->
       <div class="d-flex align-items-center" style="width: 50%;">
         <i :class="getFileIcon(file.type)" style="font-size: 24px;"></i>

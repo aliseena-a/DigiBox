@@ -10,15 +10,13 @@ import multer from 'multer'
 
 // Firebase imports
 import { initializeApp } from 'firebase/app'
-import { getFirestore, collection, doc, addDoc, getDocs, setDoc, updateDoc, query, where } from "firebase/firestore";
+import { getFirestore, collection, doc, getDocs, setDoc} from "firebase/firestore";
 import { getAuth, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
     GoogleAuthProvider,
     sendPasswordResetEmail,
-    signOut,
-    fetchSignInMethodsForEmail
-  } from "firebase/auth";
+    signOut} from "firebase/auth";
 import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 
 // Initialize the app
@@ -68,18 +66,7 @@ const isValidPassword = (password) => {
   return passwordRegex.test(password) && password.length >= minLength;
 };
 
-// Middleware to check if email is already in use
-const checkIfEmailExists = async (email) => {
-  try {
-    const auth = getAuth();
-    const methods = await fetchSignInMethodsForEmail(auth, email);
-    console.log('Methods:', methods.length);
-    return methods.length > 0; // If methods are returned, email is registered
-  } catch (error) {
-    throw new Error('Error checking email availability');
-  }
-};
-
+//Register call to register a user
 app.post('/register', async (req, res) => {
   const { email, password, confirmPassword } = req.body;
 
@@ -104,12 +91,6 @@ app.post('/register', async (req, res) => {
   }
 
   try {
-    // Check if the email is already registered
-    const emailExists = await checkIfEmailExists(email);
-    if (emailExists) {
-      return res.status(400).send('Email is already registered');
-    }
-
     // Create user with email and password
     createUserWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
@@ -126,6 +107,7 @@ app.post('/register', async (req, res) => {
   }
 });
 
+// Login API call to log in a user
 app.post('/login', (req, res) => {
   const { email, password } = req.body;
 
@@ -152,6 +134,7 @@ app.post('/login', (req, res) => {
     });
 });
 
+//Forgotpassword call, used for sending a password reset email to the user
 app.post('/forgotpassword', async (req, res) => {
   const { email } = req.body;
   console.log(email);
@@ -244,6 +227,7 @@ app.post('/upload', upload.single('file'), (req, res) => {
     });
 });
 
+//Gets currently signed in user and grabs their ID
 //https://firebase.google.com/docs/auth/web/manage-users#get_the_currently_signed-in_user
 app.get('/session', (req, res) => {
   const user = auth.currentUser;
@@ -258,8 +242,11 @@ app.get('/session', (req, res) => {
   }
 });
 
+//Files call, used to get the files of that user from the database
 app.get('/files', async (req,res) => {
   const {user, get_recent, is_archived } = req.query;
+
+  //Flags for recent files and archived files
   let recent_files_flag = false;
   let archive_flag = false;
   if (get_recent === '1') {
@@ -393,6 +380,7 @@ app.get('/delete', async (req, res) => {
   }
 });
 
+//Restore call, used to restore a file from the trash
 app.get('/restore', async (req, res) => {
   const { user, filename} = req.query;
   const fileRef = doc(db, 'files/users/'+user, filename);
@@ -408,6 +396,7 @@ app.get('/restore', async (req, res) => {
   });
 });
 
+//Logout call, used to sign out the user
 app.post('/logout', (req, res) => {
   // If logged in, sign out the user, else throw error
   signOut(auth).then(() => {
@@ -417,6 +406,7 @@ app.post('/logout', (req, res) => {
   });
 });
 
+// Simple test route
 app.get('/', (req, res) => {
   res.send('Hello World!')
 })
