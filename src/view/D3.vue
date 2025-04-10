@@ -1,5 +1,10 @@
 <template>
     <div class="files-container py-4 px-3 px-md-5">
+      <!-- Title Section Above the Table -->
+      <div class="d-flex align-items-center mb-3">
+        <h1 class="mb-0 fs-3 fw-semibold">📁 All Files</h1>
+      </div>
+  
       <!-- File List Section on the Left -->
       <div class="file-list">
         <div class="file-header mb-3">
@@ -11,7 +16,7 @@
           <li v-for="(file, index) in files" :key="index" class="file-item">
             <div class="file-details">
               <div class="name">{{ file.name }}</div>
-              <div class="updated">{{ file.updated }}</div>
+              <div class="updated">{{ file.date }}</div>
               <div class="size">{{ file.size }}</div>
             </div>
           </li>
@@ -27,24 +32,63 @@
   
   <script>
   import * as d3 from 'd3';
+  import axios from 'axios';
   
   export default {
     name: 'FilesWithChart',
     data() {
       return {
-        files: [
-          { name: 'test.pdf', updated: 'Wed Apr 09 2025', size: '3392KB' },
-          { name: 'whatever.html', updated: 'Wed Apr 09 2025', size: '391KB' },
-          { name: 'random.pdf', updated: 'Wed Apr 09 2025', size: '106KB' },
-          { name: 'random3.pdf', updated: 'Wed Apr 09 2025', size: '309KB' },
-          { name: 'image0.jpeg', updated: 'Wed Apr 09 2025', size: '27KB' }
-        ]
+        files: [], // Will hold the files fetched from the backend
+        user: null,
       };
     },
-    mounted() {
-      this.createBarChart();
+    async created() {
+      await this.loadStuff(); // Load user and files when component is created
     },
     methods: {
+      // Load the user and files
+      async loadStuff() {
+        this.user = await this.getSession();
+        this.user = JSON.stringify(this.user);
+        this.files = await this.getFiles();
+        this.createBarChart(); // Create the chart once files are loaded
+      },
+  
+      // Fetch session (user) data
+      async getSession() {
+        try {
+          const response = await axios.get('http://localhost:3000/session');
+          return response.data;
+        } catch (error) {
+          console.error('Error fetching session:', error);
+        }
+      },
+  
+      // Fetch all files
+      async getFiles() {
+        try {
+          const response = await axios.get('http://localhost:3000/files', {
+            params: {
+              user: this.user,
+              get_recent: '0',
+              is_archived: '0',
+            },
+          });
+  
+          const files = response.data.map(file => ({
+            name: file.filename,
+            date: file.date,
+            size: Math.round(file.size / 1024) + 'KB', // Convert bytes to KB
+            download_url: file.url,
+          }));
+  
+          return files;
+        } catch (error) {
+          console.error('Error fetching files:', error);
+        }
+      },
+  
+      // Create the bar chart using D3
       createBarChart() {
         const margin = { top: 20, right: 30, bottom: 80, left: 80 };
         const width = 500 - margin.left - margin.right;
@@ -58,13 +102,11 @@
           .append("g")
           .attr("transform", `translate(${margin.left},${margin.top})`);
   
-        // Parse KB sizes to numeric values for the chart
-        const parsedData = this.files.map(file => {
-          return {
-            name: file.name,
-            size: parseInt(file.size.replace('KB', ''))
-          };
-        });
+        // Parse the files' size data to numeric values for the chart
+        const parsedData = this.files.map(file => ({
+          name: file.name,
+          size: parseInt(file.size.replace('KB', '')), // Convert the KB string to an integer
+        }));
   
         const x = d3
           .scaleBand()
@@ -91,7 +133,8 @@
           .attr("fill", "#007bff");
   
         // Add Y axis
-        svg.append("g")
+        svg
+          .append("g")
           .call(d3.axisLeft(y).ticks(5))
           .append("text")
           .attr("transform", "rotate(-90)")
@@ -102,28 +145,30 @@
           .attr("fill", "#666");
   
         // Add X axis with rotated labels
-        svg.append("g")
+        svg
+          .append("g")
           .attr("transform", `translate(0,${height})`)
           .call(d3.axisBottom(x))
           .selectAll("text")
           .attr("transform", "translate(-10,10)rotate(-45)")
           .style("text-anchor", "end")
           .style("font-size", "12px");
-      }
-    }
+      },
+    },
   };
   </script>
   
   <style scoped>
   .files-container {
     display: flex;
-    justify-content: space-between;
+    flex-direction: column; /* displays it vertically, If we want we can adjust to row later ill have to talk to the group */
+    justify-content: flex-start;
     align-items: flex-start;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   }
   
   .file-list {
-    width: 55%;
+    width: 100%; /* Make the file list take up the full width */
     border: 1px solid #eaeaea;
     border-radius: 8px;
     overflow: hidden;
@@ -135,6 +180,10 @@
     background-color: #f8f9fa;
     border-bottom: 1px solid #eaeaea;
     font-weight: 600;
+  }
+  
+  body.dark-mode .file-header {
+    background-color: #444444; /* Dark gray for header in dark mode */
   }
   
   .file-items {
@@ -165,7 +214,7 @@
   
   .name {
     flex: 3;
-    color: #333;
+    color: #666;
   }
   
   .updated {
@@ -183,10 +232,14 @@
   
   .bar-chart-container {
     width: 80%;
-    background-color: #fafafa;
+    background-color: #ffffff;
     border-radius: 8px;
     padding: 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.0);
+  }
+  
+  body.dark-mode .bar-chart-container {
+    background-color: #202020; /* Dark background for the chart container */
   }
   
   .bar {

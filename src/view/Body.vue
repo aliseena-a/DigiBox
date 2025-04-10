@@ -29,11 +29,11 @@
     <!-- Folders List -->
     <div v-for="(file, index) in files" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="min-width: 1300px;">   <!-- adjust min-width for size -->
       <div class="d-flex align-items-center" style="width: 50%;">
-        <i :class="getFileIcon(file.type)" style="font-size: 24px;"></i>
+        <i :class="getFileIcon(file.type)" style="font-size: 24px; margin-right: 10px;"></i>
         <span class="fw-semibold">{{ file.name }}</span>
       </div>
       <div style="width: 25%;">{{ file.date }}</div>
-      <div style="width: 25%;" class="d-flex justify-content-between align-items-center">
+      <div style="width: 25%;" class="d-flex justify-content-center align-items-center">
         <span>{{ file.size }}</span>
         <i class="bi bi-three-dots-vertical text-muted cursor-pointer"></i>
       </div>

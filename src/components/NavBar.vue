@@ -8,16 +8,28 @@
           class="form-control"
           placeholder="Search..."
           v-model="searchQuery"
+          @input="filterItems"
+          @keydown.enter="handleSearch"
         />
-        <button class="btn btn-primary" type="button">
+        <button class="btn btn-primary" type="button" @click="handleSearch">
           <i class="bi bi-search"></i>
         </button>
       </div>
+
+
+      <!-- Dropdown list -->
+      <ul v-if="filteredItems.length && searchQuery" class="dropdown-list">
+        <li v-for="item in filteredItems" :key="item" @click="selectItem(item)">
+          {{ item }}
+        </li>
+      </ul>
     </div>
+
 
     <!-- Right-Aligned Icons -->
     <div class="d-flex align-items-center gap-4 ms-auto">
       <i class="bi bi-patch-question fs-4 cursor-pointer theme-icon"></i>
+
 
       <router-link to="/bar" class="text-decoration-none">
         <i class="bi bi-bar-chart fs-4 cursor-pointer theme-icon"></i>
@@ -28,6 +40,13 @@
   </div>
 </template>
 
+
+
+
+
+
+
+
 <script>
 export default {
   name: "NavBar",
@@ -36,6 +55,8 @@ export default {
       searchQuery: "",
       isDarkMode: false,
       iconAnimating: false,
+      items: ["Apple", "Banana", "Orange", "Pineapple", "Strawberry", "Grapes", "Mango"], // Example items
+      filteredItems: [], // Items that match the search query
     };
   },
   mounted() {
@@ -46,6 +67,13 @@ export default {
     }
   },
   methods: {
+    handleSearch() {
+      if (this.searchQuery.trim()) {
+        // Perform the actual search logic here (e.g., filtering data, API call)
+        console.log(`Searching for: ${this.searchQuery}`);
+        // You can replace this with actual search functionality
+      }
+    },
     handleDarkModeClick() {
       this.iconAnimating = true;
       this.toggleDarkMode();
@@ -58,9 +86,30 @@ export default {
       document.body.classList.toggle("dark-mode", this.isDarkMode);
       localStorage.setItem("darkMode", this.isDarkMode);
     },
+    filterItems() {
+      // Filter items based on search query
+      if (this.searchQuery) {
+        this.filteredItems = this.items.filter(item =>
+          item.toLowerCase().includes(this.searchQuery.toLowerCase())
+        );
+      } else {
+        this.filteredItems = [];
+      }
+    },
+    selectItem(item) {
+      this.searchQuery = item; // Populate search bar with the selected item
+      this.filteredItems = [];  // Clear dropdown list after selection
+    },
   },
 };
 </script>
+
+
+
+
+
+
+
 
 <style scoped>
 .navbar-container {
@@ -77,30 +126,83 @@ export default {
   align-items: center;
 }
 
+
 .search-bar-wrapper {
   margin-left: auto;
   margin-right: 2rem;
   width: 400px;
 }
 
+
 .cursor-pointer {
   cursor: pointer;
 }
+
 
 .container-fluid {
   position: relative;
   width: 100%;
 }
 
+
 input {
   background-color: transparent;
   color: black;
 }
 
+
 button {
   background-color: #007bff;
 }
+
+
+.search-bar-wrapper {
+  margin-left: auto;
+  margin-right: 2rem;
+  width: 400px; /* width of the search input */
+  position: relative; /* Required to position the dropdown relative to the search bar */
+}
+
+
+.dropdown-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background-color: white;
+  border: 1px solid #ddd;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1060; /* Ensure it appears above other content */
+  border-radius: 5px;
+  width: 90%; /* Match the width of the search input */
+  box-sizing: border-box; /* Ensures padding and borders are included in the width */
+}
+
+
+.dropdown-list li {
+  padding: 10px;
+  cursor: pointer;
+}
+
+
+.dropdown-list li:hover {
+  background-color: #f0f0f0;
+  color: #007bff; /* Add hover color for clarity */
+}
+
+
+.dropdown-list li.selected {
+  background-color: #007bff;
+  color: white;
+}
+
+
 </style>
+
 
 <style>
 /* global Dark Mode Styles */
@@ -109,10 +211,12 @@ body.dark-mode {
   color: #f1f1f1;
 }
 
+
 body.dark-mode .navbar-container {
   background-color: #202020;
   border-bottom: 1px solid #333;
 }
+
 
 /* Inputs */
 body.dark-mode input.form-control {
@@ -121,9 +225,11 @@ body.dark-mode input.form-control {
   border: 1px solid #444;
 }
 
+
 body.dark-mode input::placeholder {
   color: #aaaaaa;
 }
+
 
 /* buttons */
 body.dark-mode button {
@@ -132,10 +238,29 @@ body.dark-mode button {
   border: none;
 }
 
+
 /* icons */
 body.dark-mode i {
   color: #f1f1f1;
 }
+
+
+body.dark-mode .dropdown-list {
+  background-color: #333;
+  border: 1px solid #444;
+}
+
+
+body.dark-mode .dropdown-list li {
+  color: #f1f1f1;
+}
+
+
+body.dark-mode .dropdown-list li:hover {
+  background-color: #555;
+  color: #007bff;
+}
+
 
 /* ensures all text elements bright in dark mode */
 body.dark-mode,
@@ -157,23 +282,28 @@ body.dark-mode .form-text {
   color: #f1f1f1 !important;
 }
 
+
 /* hover in dark mode */
 body.dark-mode a:hover {
   color: #a8c0ff;
 }
+
 
 /* icon Animation */
 .theme-icon {
   transition: transform 0.3s ease;
 }
 
+
 .theme-icon:hover {
   transform: scale(1.1);
 }
 
+
 .animate-icon {
   animation: rotate-icon 0.6s ease-in-out;
 }
+
 
 @keyframes rotate-icon {
   0% {
@@ -188,15 +318,21 @@ body.dark-mode a:hover {
 }
 
 
+
+
 /* dark mode transitions*/
 body {
   transition: background-color 0.5s ease, color 0.5s ease;
 }
 
+
 .navbar-container, input.form-control, button, i, div, span, label,
 p {
   transition: background-color 0.5s ease, color 0.5s ease;
 }
+
+
+
 
 
 
