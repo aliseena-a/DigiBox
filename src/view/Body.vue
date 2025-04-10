@@ -5,9 +5,9 @@
       <div class="d-flex align-items-center">
         <h1 class="mb-0 fs-3 fw-semibold">📁 All Files</h1>
       </div>
-      <button class="btn btn-primary shadow-sm d-flex align-items-center gap-1">
+      <NewButton class="btn btn-primary text-white shadow-sm d-flex align-items-center gap-1">
         <i class="bi bi-plus-lg"></i> New
-      </button>
+      </NewButton>
     </div>
 
     <!-- Recent Files Section -->
@@ -132,7 +132,7 @@ export default {
           };
         });
 
-        console.log('Files:', files);
+        console.log('Files:', files);   
         
         return files;
       }catch (error) {
@@ -179,13 +179,26 @@ export default {
   border-radius: 12px;
 }
 
+/* Hover styles for light mode */
 .file-card:hover {
   background-color: #f5f5f5;
   transform: scale(1.02);
 }
 
+/* Hover styles for dark mode */
+body.dark-mode .file-card:hover {
+  background-color: #333333; /* Adjust to a dark gray or preferred color */
+  transform: scale(1.02);
+}
+
+/* Folder row hover styles */
 .folder-row:hover {
   background-color: #f8f9fa;
   cursor: pointer;
+}
+
+/* Dark mode folder row hover */
+body.dark-mode .folder-row:hover {
+  background-color: #444444; /* Dark gray for dark mode */
 }
 </style>

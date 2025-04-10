@@ -183,4 +183,15 @@ body.dark-mode a:hover {
     transform: rotate(360deg) scale(1);
   }
 }
+
+
+/* dark mode transitions*/
+body {
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+.navbar-container, input.form-control, button, i, div, span, label,
+p {
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
 </style>
