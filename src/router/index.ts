@@ -5,6 +5,7 @@ import signup from '../view/signup.vue'
 import about from '../view/about.vue'
 import Trash from '../view/TrashBody.vue'
 import forgotPassword from '../view/forgotPassword.vue'
+import bar from '../view/D3.vue'
 
 
 // ADD PATHS, ADJUST SIDEBAR.VUE TO MATCH & REDIRECT LINKS
@@ -42,6 +43,11 @@ const routes = [
   {
     path: '/',
     redirect: '/login'
+  },
+  {
+    path: '/bar',
+    name: 'bar',
+    component: bar
   }
 ]
 

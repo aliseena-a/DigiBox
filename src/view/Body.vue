@@ -1,49 +1,49 @@
 <template>
-  <div class="files-container py-4 px-3 px-md-5">
+  <div class="files-browser-container">
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-      <div class="d-flex align-items-center">
-        <h1 class="mb-0 fs-3 fw-semibold">📁 All Files</h1>
+    <div class="header-container">
+      <div class="title-container">
+        <h1>📁 All Files</h1>
       </div>
       <NewButton />
     </div>
 
     <!-- Recent Files Section -->
-    <h5 class="text-muted mb-3">Recent Files</h5>
-    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 mb-5">
-      <div v-for="(file, index) in recentFiles" :key="index" class="col">
-        <div class="card h-100 shadow-sm border-0 file-card text-center p-3">
-          <i :class="getFileIcon(file.type)" class="fs-1 mb-2"></i>
-          <div class="file-name text-truncate small fw-medium" :title="file.name">{{ file.name }}</div>
+    <h5 class="section-title">Recent Files</h5>
+    <div class="recent-files-grid">
+      <div v-for="(file, index) in recentFiles" :key="index" class="file-card-container">
+        <div class="file-card">
+          <i :class="getFileIcon(file.type)" class="file-icon"></i>
+          <div class="file-name" :title="file.name">{{ file.name }}</div>
         </div>
       </div>
     </div>
 
-    <!-- Table Header -->
-    <div class="d-flex align-items-center border-bottom pb-2 mb-2 text-muted fw-semibold small">
-      <div style="width: 50%;">Name</div>
-      <div style="width: 25%;">Updated</div>
-      <div style="width: 25%;">Size</div>
-    </div>
-
-    <!-- Files List -->
-    <div v-for="(file, index) in files" :key="index"
-      class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="min-width: 1300px;">
-      <!-- adjust min-width for size -->
-      <div class="d-flex align-items-center" style="width: 50%;">
-        <i :class="getFileIcon(file.type)" style="font-size: 24px;"></i>
-        <span class="fw-semibold">{{ file.name }}</span>
+    <!-- Table Section -->
+    <div class="table-container">
+      <!-- Table Header -->
+      <div class="table-header">
+        <div class="header-name">Name</div>
+        <div class="header-updated">Updated</div>
+        <div class="header-size">Size</div>
       </div>
-      <div style="width: 25%;">{{ file.date }}</div>
-      <div style="width: 25%;" class="d-flex justify-content-between align-items-center">
-        <span>{{ file.size }}</span>
-        <Dropdown :fileIndex="index" :isOpen="dropdownIndex === index" @toggle="toggleDropdown" @delete="deleteFile"
+
+      <!-- Files List -->
+      <div v-for="(file, index) in files" :key="index" class="table-row">  
+        <div class="row-name">
+          <i :class="getFileIcon(file.type)" class="row-icon"></i>
+          <span class="row-text">{{ file.name }}</span>
+        </div>
+        <div class="row-updated">{{ file.date }}</div>
+        <div class="row-size">
+          <span>{{ file.size }}</span>
+          <Dropdown :fileIndex="index" :isOpen="dropdownIndex === index" @toggle="toggleDropdown" @delete="deleteFile"
           @download="downloadFile" @rename="renameFile" />
+        </div>
       </div>
     </div>
   </div>
 </template>
-
 
 <script>
 import NewButton from '../components/NewButton.vue';
@@ -56,7 +56,6 @@ export default {
     NewButton,
     Dropdown
   },
-  // For this, we have to return all the files based on the firestore 'files/user' collection.
   data() {
     return {
       user: null,
@@ -69,7 +68,6 @@ export default {
     await this.loadStuff();
   },
   methods: {
-    // Load the user, stringify and get files
     async loadStuff() {
       this.user = await this.getSession();
       this.user = JSON.stringify(this.user);
@@ -77,7 +75,6 @@ export default {
       this.files = await this.getFiles();
     },
 
-    //Code to get signed up user
     async getSession() {
       try {
         // We have to get the email of the current user from the session.
@@ -101,7 +98,6 @@ export default {
         });
         console.log('Files data:', response.data);
 
-        // Writing it to another array with just name, type and download url
         const files = response.data.map(file => {
           return {
             name: file.filename,
@@ -120,7 +116,6 @@ export default {
       }
     },
 
-    //Code to get the most recent files
     async getRecentFiles() {
       try {
         const response = await axios.get('http://localhost:3000/files', {
@@ -132,7 +127,6 @@ export default {
         });
         console.log('Files data:', response.data);
 
-        // Writing it to another array with just name, type and download url
         const files = response.data.map(file => {
           return {
             name: file.filename,
@@ -149,7 +143,6 @@ export default {
       }
     },
 
-    //Helper Function to simplify the type
     simplifyType(type) {
       if (type.startsWith('image/')) {
         return 'image';
@@ -162,7 +155,6 @@ export default {
       }
     },
 
-    // Function to get the icon class based on file type
     getFileIcon(type) {
       switch (type) {
         case 'image':
@@ -289,46 +281,192 @@ export default {
 </script>
 
 <style scoped>
-.files-container {
+/* Main container with proper spacing for navbar and sidebar */
+.files-browser-container {
   font-family: 'Segoe UI', Roboto, sans-serif;
-  height: 80vh;
-  /* Adjust height as needed for the whole, this just makes it go at the top pretty much... */
+  padding: 1rem;
+  margin-top: 72px; /* height of navbar */
+  width: 80%; /* Adjust this to control the width of the container */
+  min-width: 100%;
+  min-height: calc(100vh - 72px);
+  transition: margin-left 0.3s ease;
+}
+
+/* Header styles */
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.title-container h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Recent files section */
+.section-title {
+  color: #6c757d;
+  margin-bottom: 0.75rem;
+}
+
+.recent-files-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  
+  
 }
 
 .file-card {
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 0.75rem;
   border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
-/* Hover styles for light mode */
+/* Table styles */
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-header, .table-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 1rem;
+  align-items: center;
+}
+
+.table-header {
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid #dee2e6;
+  color: #6c757d;
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.table-row {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #dee2e6;
+  transition: background-color 0.2s ease;
+  width: 100%;
+}
+
+.row-name {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.row-icon {
+  font-size: 1.5rem;
+  margin-right: 0.5rem;
+  flex-shrink: 0;
+}
+
+.row-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.options-icon {
+  color: #6c757d;
+  cursor: pointer;
+}
+
+/* Hover effects */
 .file-card:hover {
   background-color: #f5f5f5;
   transform: scale(1.02);
 }
 
-/* Hover styles for dark mode */
-body.dark-mode .file-card:hover {
-  background-color: #474747;
-  /* Adjust to a dark gray or preferred color */
-  transform: scale(1.02);
-}
-
-/* file card dark mode */
-body.dark-mode .file-card {
-  background-color: #333333;
-  /* Adjust to a dark gray or preferred color */
-  transform: scale(1.02);
-}
-
-/* Folder row hover styles */
-.folder-row:hover {
+.table-row:hover {
   background-color: #f8f9fa;
   cursor: pointer;
 }
 
-/* Dark mode folder row hover */
-body.dark-mode .folder-row:hover {
+/* Dark mode styles */
+body.dark-mode .file-card {
+  background-color: #333333;
+}
+
+body.dark-mode .file-card:hover {
+  background-color: #474747;
+}
+
+body.dark-mode .table-row:hover {
   background-color: #444444;
-  /* Dark gray for dark mode */
+}
+
+/* Responsive adjustments */
+@media (max-width: 992px) {
+  .files-browser-container {
+    margin-left: 0;
+    width: 100%;
+  }
+  
+  .recent-files-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .table-header, .table-row {
+    grid-template-columns: 3fr 1fr;
+  }
+  
+  .header-updated, .row-updated {
+    display: none;
+  }
+  
+  .header-size, .row-size {
+    text-align: right;
+  }
+}
+
+@media (max-width: 576px) {
+  .files-browser-container {
+    padding: 0.75rem;
+  }
+  
+  .recent-files-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.5rem;
+  }
+  
+  .file-icon {
+    font-size: 1.5rem;
+  }
+  
+  .file-name {
+    font-size: 0.65rem;
+  }
+  
+  .table-header, .table-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  
+  .row-name, .row-updated, .row-size {
+    width: 100%;
+  }
+  
+  .row-size {
+    display: flex;
+    justify-content: space-between;
+  }
 }
 </style>

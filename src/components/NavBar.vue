@@ -8,13 +8,14 @@
           class="form-control"
           placeholder="Search..."
           v-model="searchQuery"
-          @input="filterItems" 
+          @input="filterItems"
           @keydown.enter="handleSearch"
         />
         <button class="btn btn-primary" type="button" @click="handleSearch">
           <i class="bi bi-search"></i>
         </button>
       </div>
+
 
       <!-- Dropdown list -->
       <ul v-if="filteredItems.length && searchQuery" class="dropdown-list">
@@ -24,15 +25,24 @@
       </ul>
     </div>
 
+
     <!-- Right-Aligned Icons -->
     <div class="d-flex align-items-center gap-4 ms-auto">
       <i class="bi bi-patch-question fs-4 cursor-pointer theme-icon"></i>
-      <i class="bi bi-person-square fs-4 cursor-pointer theme-icon"></i>
+
+
+      <router-link to="/bar" class="text-decoration-none">
+        <i class="bi bi-bar-chart fs-4 cursor-pointer theme-icon"></i>
+      </router-link>
       <!-- Dark Mode Toggle Icon -->
       <i class="bi" :class="[isDarkMode ? 'bi-sun-fill' : 'bi-moon-fill', 'theme-icon', iconAnimating ? 'animate-icon' : '']" @click="handleDarkModeClick" style="font-size: 1.4rem; cursor: pointer;"></i>
     </div>
   </div>
 </template>
+
+
+
+
 
 
 
@@ -97,6 +107,10 @@ export default {
 
 
 
+
+
+
+
 <style scoped>
 .navbar-container {
   position: fixed;
@@ -112,29 +126,35 @@ export default {
   align-items: center;
 }
 
+
 .search-bar-wrapper {
   margin-left: auto;
   margin-right: 2rem;
   width: 400px;
 }
 
+
 .cursor-pointer {
   cursor: pointer;
 }
+
 
 .container-fluid {
   position: relative;
   width: 100%;
 }
 
+
 input {
   background-color: transparent;
   color: black;
 }
 
+
 button {
   background-color: #007bff;
 }
+
 
 .search-bar-wrapper {
   margin-left: auto;
@@ -142,6 +162,7 @@ button {
   width: 400px; /* width of the search input */
   position: relative; /* Required to position the dropdown relative to the search bar */
 }
+
 
 .dropdown-list {
   list-style: none;
@@ -161,22 +182,27 @@ button {
   box-sizing: border-box; /* Ensures padding and borders are included in the width */
 }
 
+
 .dropdown-list li {
   padding: 10px;
   cursor: pointer;
 }
+
 
 .dropdown-list li:hover {
   background-color: #f0f0f0;
   color: #007bff; /* Add hover color for clarity */
 }
 
+
 .dropdown-list li.selected {
   background-color: #007bff;
   color: white;
 }
 
+
 </style>
+
 
 <style>
 /* global Dark Mode Styles */
@@ -185,10 +211,12 @@ body.dark-mode {
   color: #f1f1f1;
 }
 
+
 body.dark-mode .navbar-container {
   background-color: #202020;
   border-bottom: 1px solid #333;
 }
+
 
 /* Inputs */
 body.dark-mode input.form-control {
@@ -197,9 +225,11 @@ body.dark-mode input.form-control {
   border: 1px solid #444;
 }
 
+
 body.dark-mode input::placeholder {
   color: #aaaaaa;
 }
+
 
 /* buttons */
 body.dark-mode button {
@@ -208,24 +238,29 @@ body.dark-mode button {
   border: none;
 }
 
+
 /* icons */
 body.dark-mode i {
   color: #f1f1f1;
 }
+
 
 body.dark-mode .dropdown-list {
   background-color: #333;
   border: 1px solid #444;
 }
 
+
 body.dark-mode .dropdown-list li {
   color: #f1f1f1;
 }
+
 
 body.dark-mode .dropdown-list li:hover {
   background-color: #555;
   color: #007bff;
 }
+
 
 /* ensures all text elements bright in dark mode */
 body.dark-mode,
@@ -247,23 +282,28 @@ body.dark-mode .form-text {
   color: #f1f1f1 !important;
 }
 
+
 /* hover in dark mode */
 body.dark-mode a:hover {
   color: #a8c0ff;
 }
+
 
 /* icon Animation */
 .theme-icon {
   transition: transform 0.3s ease;
 }
 
+
 .theme-icon:hover {
   transform: scale(1.1);
 }
 
+
 .animate-icon {
   animation: rotate-icon 0.6s ease-in-out;
 }
+
 
 @keyframes rotate-icon {
   0% {
@@ -278,13 +318,19 @@ body.dark-mode a:hover {
 }
 
 
+
+
 /* dark mode transitions*/
 body {
   transition: background-color 0.5s ease, color 0.5s ease;
 }
 
+
 .navbar-container, input.form-control, button, i, div, span, label,
 p {
   transition: background-color 0.5s ease, color 0.5s ease;
 }
+
 </style>
+
+

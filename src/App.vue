@@ -37,8 +37,8 @@ export default {
   $route(to) {
     // Hide sidebar on login, signup, and forgot password pages
     this.showSidebar = !(to.path === '/login' || to.path === '/signup' || to.path === '/forgotpassword');
-    // Show navbar only on the home page and trash page
-    this.showNavbar = (to.path === '/home' || to.path === '/trash');
+    // Show navbar only on the home page and trash page and bar page
+    this.showNavbar = (to.path === '/home' || to.path === '/trash' || to.path === '/bar');
   }
 }
 
