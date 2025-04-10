@@ -44,7 +44,7 @@ To get started, follow these steps:
 5. Load the localhost URL.
 6. Create a new account if you don't have one.
 7. Sign in.
-8. You are now ready to upload files to DigiBox!
+8. You are now ready to upload files to DigiBox! [NOTE: You must refresh whenever you upload files on DigiBox.]
 
 ## Special Thanks
 We would like to credit the following:
@@ -52,7 +52,7 @@ We would like to credit the following:
 * [Express.js](https://expressjs.com/en/5x/api.html) for the server
 * [Axios](https://axios-http.com/docs/intro) for asynchronous requests
 * [Firebase](https://firebase.google.com/docs) for the 'new' component
-* [Multer](hhttps://www.npmjs.com/package/multer) for file uploads
+* [Multer](https://www.npmjs.com/package/multer) for file uploads
 * [Bootstrap Themes](https://themes.getbootstrap.com) also for UI Inspiration
 * [Bootstrap Icons](https://icons.getbootstrap.com) for icons
 * [Vue](https://vuejs.org/guide/introduction.html) for client side code

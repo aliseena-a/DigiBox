@@ -42,7 +42,6 @@ export default {
                         }
                         // The server sends plain text URL, not JSON
                         console.log('Upload successful:', response); 
-                        this.$router.go() //Refresh
                         return response.text(); 
                     })
                     .catch(error => {
