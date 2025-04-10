@@ -48,6 +48,7 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase, Firestore, Storage and Auth
+// https://firebase.google.com/docs/web/setup
 const fbApp = initializeApp(firebaseConfig);
 const db = getFirestore(fbApp);
 const storage = getStorage(fbApp);
