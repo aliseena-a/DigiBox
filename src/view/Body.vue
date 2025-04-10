@@ -26,7 +26,7 @@
       <div style="width: 25%;">Size</div>
     </div>
 
-    <!-- Files List -->
+    <!-- Folders List -->
     <div v-for="(file, index) in files" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="min-width: 1300px;">   <!-- adjust min-width for size -->
       <div class="d-flex align-items-center" style="width: 50%;">
         <i :class="getFileIcon(file.type)" style="font-size: 24px;"></i>
@@ -35,7 +35,13 @@
       <div style="width: 25%;">{{ file.date }}</div>
       <div style="width: 25%;" class="d-flex justify-content-between align-items-center">
         <span>{{ file.size }}</span>
-        <i class="bi bi-three-dots-vertical text-muted cursor-pointer"></i>
+        <Dropdown
+          :fileIndex="index" 
+          :isOpen="dropdownIndex === index"
+          @toggle="toggleDropdown"
+          @delete="deleteFile"
+          @download="downloadFile"
+          @rename="renameFile" />
       </div>
     </div>
   </div>
@@ -44,12 +50,14 @@
 
 <script>
 import NewButton from '../components/NewButton.vue';
+import Dropdown from '../components/Dropdown.vue';
 import axios from 'axios';
 
 export default {
   name: 'FilesBrowser',
   components: {
-    NewButton
+    NewButton,
+    Dropdown
   },
   // For this, we have to return all the files based on the firestore 'files/user' collection.
   data() {
@@ -57,6 +65,7 @@ export default {
       user: null,
       recentFiles: [],
       files: [],
+      dropdownIndex: null
     }
   },
   async created(){
@@ -168,14 +177,53 @@ export default {
         default:
           return 'bi bi-file-earmark text-secondary';
       }
-    }
-}
+    },
+    toggleDropdown(index) {
+      this.dropdownIndex = this.dropdownIndex === index ? null : index;
+      event.stopPropagation(); // Prevent the click from bubbling up
+    },
+
+    // Delete file handler
+    deleteFile(index) {
+      console.log(`Delete file: ${this.files[index].name}`);
+      this.dropdownIndex = null; // Close dropdown after action
+    },
+
+    // Download file handler
+    downloadFile(index) {
+      console.log(`Download file: ${this.files[index].name}`);
+      this.dropdownIndex = null; // Close dropdown after action
+
+    },
+
+    // Rename file handler
+    renameFile(index) {
+      console.log(`Rename file: ${this.files[index].name}`);
+      this.dropdownIndex = null; // Close dropdown after action
+ 
+    },
+
+    // Close dropdown when clicking outside
+    handleClickOutside(event) {
+      if (this.dropdownIndex !== null && !event.target.closest('.dropdown')) {
+        this.dropdownIndex = null;
+      }
+    },
+},
+  mounted() {
+    document.addEventListener('click', this.handleClickOutside);
+  },
+  beforeUnmount() {
+    // Remove event listener when component is destroyed
+    document.removeEventListener('click', this.handleClickOutside);
+  }
 }
 </script>
 
 <style scoped>
 .files-container {
   font-family: 'Segoe UI', Roboto, sans-serif;
+  height: 80vh; /* Adjust height as needed for the whole, this just makes it go at the top pretty much... */
 }
 
 .file-card {
@@ -191,6 +239,12 @@ export default {
 
 /* Hover styles for dark mode */
 body.dark-mode .file-card:hover {
+  background-color: #474747; /* Adjust to a dark gray or preferred color */
+  transform: scale(1.02);
+}
+
+/* file card dark mode */
+body.dark-mode .file-card {
   background-color: #333333; /* Adjust to a dark gray or preferred color */
   transform: scale(1.02);
 }
