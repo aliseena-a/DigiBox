@@ -23,7 +23,8 @@
   </div>
 </template>
 
-<script> 
+<script>
+import axios from 'axios';
 export default {
   name: 'Sidebar',
   props: ['showSidebar'],
@@ -34,20 +35,35 @@ export default {
         { label: 'Home', to: '/home', page: 'home', icon: 'bi bi-folder' },
         { label: 'Trash', to: '/trash', page: 'trash', icon: 'bi bi-trash' },
         { label: 'About Us', to: '/about', page: 'about', icon: 'bi bi-award' },
-        { label: 'Log Out', to: '/login', page: 'login', icon: 'bi bi-box-arrow-right' }
+        { label: 'Log Out', to: '/login', page: 'login', icon: 'bi bi-box-arrow-right'}
       ]
     };
   },
   methods: {
     navigateToPage(page) {
-      if (this.$route.path === `/${page}`) {
+      if (page === 'login'){
+        this.logout();
+        return;
+      }
+      else if (this.$route.path === `/${page}`) {
         this.disabled = page;
         setTimeout(() => {
           this.disabled = null;
         }, 1500);
       }
-    }
+    },
+    //logout command
+    async logout() {
+      try {
+        const response = await axios.post('http://localhost:3000/logout');
+        console.log('Logout successful:', response.data);
+        this.$router.push('/login');
+      } catch (error) {
+        console.error('Logout failed:', error);
+      }
+    },
   }
+
 };
 </script>
 

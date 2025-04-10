@@ -38,7 +38,7 @@
         <span class="fw-semibold">{{ file.name }}</span>
       </div>
       <div style="width: 25%;">{{ file.date }}</div>
-      <div style="width: 25%;" class="d-flex justify-content-between align-items-center">
+      <div style="width: 25%;" class="row-size">
         <span>{{ file.size }}</span>
           <DropdownTrash
             :fileIndex="index" 
@@ -269,6 +269,13 @@ body.dark-mode .hover-bg-light:hover {
   cursor: pointer;
 }
 
+/* row size */
+.row-size{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 /* File card styling */
 .file-card {
   transition: all 0.2s ease;
@@ -280,7 +287,7 @@ body.dark-mode .hover-bg-light:hover {
 }
 
 /* Dark mode file card hover */
-body.dark-mode .file-card:hover {
+body.dark-mode .file-card {
   background-color: #333333; /* Dark gray for file card hover in dark mode */
 }
 

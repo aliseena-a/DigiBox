@@ -398,6 +398,12 @@ export default {
   cursor: pointer;
 }
 
+.row-size{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 /* Dark mode styles */
 body.dark-mode .file-card {
   background-color: #333333;

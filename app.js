@@ -470,8 +470,10 @@ app.post('/rename', async (req, res) => {
   app.post('/logout', (req, res) => {
     // If logged in, sign out the user, else throw error
     signOut(auth).then(() => {
+      console.log('User signed out successfully!');
       res.status(200).send('User logged out successfully');
     }).catch((error) => {
+      console.error('Error signing out user:', error);
       res.status(400).send('Error logging out user');
     });
   });
