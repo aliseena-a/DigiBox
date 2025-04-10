@@ -38,8 +38,11 @@ const routes = [
     path: '/forgotPassword',
     name: 'forgotPassword',
     component: forgotPassword
+  },
+  {
+    path: '/',
+    redirect: '/login'
   }
-
 ]
 
 const router = createRouter({

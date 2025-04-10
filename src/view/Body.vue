@@ -5,12 +5,14 @@
       <div class="d-flex align-items-center">
         <h1 class="mb-0 fs-3 fw-semibold">📁 All Files</h1>
       </div>
-      <NewButton />
+      <NewButton class="btn btn-primary text-white shadow-sm d-flex align-items-center gap-1">
+        <i class="bi bi-plus-lg"></i> New
+      </NewButton>
     </div>
 
     <!-- Recent Files Section -->
     <h5 class="text-muted mb-3">Recent Files</h5>
-    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 mb-5">
+    <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3 mb-5" >
       <div v-for="(file, index) in recentFiles" :key="index" class="col">
         <div class="card h-100 shadow-sm border-0 file-card text-center p-3">
           <i :class="getFileIcon(file.type)" class="fs-1 mb-2"></i>
@@ -27,21 +29,15 @@
     </div>
 
     <!-- Folders List -->
-    <div class="files-list">
-      <div v-for="(file, index) in files" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light cursor-pointer">
-        <div class="d-flex align-items-center" style="width: 50%;">
-          <i :class="getFileIcon(file.type)" style="font-size: 24px;"></i>
-          <span>{{ file.name }}</span>
-        </div>
-        <div style="width: 25%;">{{ file.date }}</div>
-        <div style="width: 25%;" class="d-flex justify-content-between">
-          <span>{{ file.size }}</span>
-          <div class="dropdown">
-            <button class="btn btn-sm text-muted" type="button" data-bs-toggle="dropdown">
-              <i class="bi bi-three-dots"></i>
-            </button>
-          </div>
-        </div>
+    <div v-for="(folder, index) in folders" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="min-width: 1300px;">   <!-- adjust min-width for size -->
+      <div class="d-flex align-items-center" style="width: 50%;">
+        <i class="bi bi-folder-fill text-warning me-2 fs-5"></i>
+        <span class="fw-semibold">{{ folder.name }}</span>
+      </div>
+      <div style="width: 25%;">{{ folder.updated }}</div>
+      <div style="width: 25%;" class="d-flex justify-content-between align-items-center">
+        <span>{{ folder.size }}</span>
+        <i class="bi bi-three-dots-vertical text-muted cursor-pointer"></i>
       </div>
     </div>
   </div>
@@ -60,13 +56,16 @@ export default {
   // For this, we have to return all the files based on the firestore 'files/user' collection.
   data() {
     return {
-      user: null,
       recentFiles: [],
-      files: [],
+      folders: [
+        { name: 'My Box Notes', updated: 'Today by Ji Duff', size: '0 Files' },
+        { name: 'Default Sync Folder', updated: 'Oct 17, 2024', size: '0 Files' },
+        { name: '2022', updated: 'Today by Ji Duff', size: '0 Files' },
+        { name: '2021', updated: 'Today by Ji Duff', size: '0 Files' },
+        { name: '2020', updated: 'Today by Ji Duff', size: '0 Files' },
+        { name: '2019', updated: 'Today by Ji Duff', size: '0 Files' }
+      ]
     }
-  },
-  async created(){
-    await this.loadStuff();
   },
   methods: {
     // Load the user, stringify and get files
@@ -139,7 +138,7 @@ export default {
           };
         });
 
-        console.log('Files:', files);
+        console.log('Files:', files);   
         
         return files;
       }catch (error) {
@@ -187,13 +186,26 @@ export default {
   border-radius: 12px;
 }
 
+/* Hover styles for light mode */
 .file-card:hover {
   background-color: #f5f5f5;
   transform: scale(1.02);
 }
 
+/* Hover styles for dark mode */
+body.dark-mode .file-card:hover {
+  background-color: #333333; /* Adjust to a dark gray or preferred color */
+  transform: scale(1.02);
+}
+
+/* Folder row hover styles */
 .folder-row:hover {
   background-color: #f8f9fa;
   cursor: pointer;
+}
+
+/* Dark mode folder row hover */
+body.dark-mode .folder-row:hover {
+  background-color: #444444; /* Dark gray for dark mode */
 }
 </style>

@@ -63,7 +63,7 @@ const isValidEmail = (email) => {
 // Helper function for password strength validation
 const isValidPassword = (password) => {
   const minLength = 6;
-  // At least one number, one lowercase, one uppercase, one special character, and minimum length of 6 characters
+  // At least one number, one lowercase, one upper case, one special character, and minimum length of 6 characters
   const passwordRegex = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{6,}$/;
   return passwordRegex.test(password) && password.length >= minLength;
 };

@@ -4,7 +4,7 @@
     <Sidebar :showSidebar="showSidebar" />
 
     <!-- Right side: everything else -->
-    <div class="main-area flex-grow-1" style="margin-left: 250px;">
+    <div class="main-area flex-grow-1">
       <Navbar v-if="showNavbar" />
       <div class="p-4">
         <router-view />

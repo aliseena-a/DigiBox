@@ -64,6 +64,7 @@ export default {
 </script>
 
 <style scoped>
+/* General Styles */
 .forgot-wrapper {
   display: flex;
   justify-content: center;
@@ -72,7 +73,6 @@ export default {
   background-color: white;
   margin: 0;
   padding: 0;
-  
 }
 
 .forgot-card {
@@ -153,5 +153,60 @@ label {
   color: #0d6efd;
   text-decoration: none;
   font-weight: 500;
+}
+
+/* Dark Mode Styles */
+body.dark-mode .forgot-wrapper {
+  background-color: #121212; /* Dark background for the page */
+}
+
+body.dark-mode .forgot-card {
+  background-color: #1e1e1e; /* Dark background for the card */
+  color: #f1f1f1; /* Light text color */
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); /* Darker shadow */
+}
+
+body.dark-mode h1 {
+  color: #ffffff; /* White text for the title */
+}
+
+body.dark-mode label {
+  color: #bbb; /* Light gray text for labels */
+}
+
+body.dark-mode .form-control {
+  background-color: #2a2a2a; /* Dark input fields */
+  border: 1px solid #444; /* Dark border */
+  color: #f1f1f1; /* Light text in inputs */
+}
+
+body.dark-mode .forgot-password a {
+  color: #bbb; /* Light gray color for links */
+}
+
+body.dark-mode .forgot-password a:hover {
+  color: #0d6efd; /* Highlight on hover */
+}
+
+body.dark-mode .login-button {
+  background-color: #0d6efd;
+  color: white;
+  border-radius: 4px;
+  padding: 12px;
+  width: 100%;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+body.dark-mode .signup-prompt {
+  color: #bbb; /* Light gray color for signup prompt */
+}
+
+body.dark-mode .signup-link {
+  color: #0d6efd;
+}
+
+body.dark-mode .signup-link:hover { 
+  text-decoration: underline;
 }
 </style>

@@ -13,7 +13,7 @@
       
       <!-- Recent Files Grid -->
       <div class="d-flex mb-4 gap-3 overflow-auto">
-        <div v-for="(file, index) in recentFiles" :key="index" class="file-card bg-light rounded p-3 text-center" style="min-width: 150px; width: 150px;">
+        <div v-for="(file, index) in recentFiles" :key="index" class="file-card bg-light rounded p-3 text-center" style="min-width: 300px; width: 150px;">
           <div class="file-icon mb-2">
             <i :class="getFileIcon(file.type)" style="font-size: 32px;"></i>
           </div>
@@ -95,19 +95,49 @@
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
   }
   
+  /* Light Mode Hover */
   .hover-bg-light:hover {
     background-color: #f8f9fa;
   }
   
+  /* Dark Mode Hover */
+  body.dark-mode .hover-bg-light:hover {
+    background-color: #444444; /* Dark gray for hover state in dark mode */
+  }
+  
+  /* Cursor pointer style */
   .cursor-pointer {
     cursor: pointer;
   }
   
+  /* File card styling */
   .file-card {
     transition: all 0.2s ease;
   }
   
+  /* Light mode file card hover */
   .file-card:hover {
     background-color: #f0f0f0;
   }
+  
+  /* Dark mode file card hover */
+  body.dark-mode .file-card:hover {
+    background-color: #333333; /* Dark gray for file card hover in dark mode */
+  }
+  
+  /* Folder row styling */
+  .files-list .d-flex {
+    transition: background-color 0.2s ease;
+  }
+  
+  /* Light mode folder row hover */
+  .files-list .d-flex:hover {
+    background-color: #f8f9fa;
+  }
+  
+  /* Dark mode folder row hover */
+  body.dark-mode .files-list .d-flex:hover {
+    background-color: #444444; /* Dark gray for folder hover in dark mode */
+  }
   </style>
+  
