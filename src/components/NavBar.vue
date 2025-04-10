@@ -18,7 +18,10 @@
     <!-- Right-Aligned Icons -->
     <div class="d-flex align-items-center gap-4 ms-auto">
       <i class="bi bi-patch-question fs-4 cursor-pointer theme-icon"></i>
-      <i class="bi bi-person-square fs-4 cursor-pointer theme-icon"></i>
+
+      <router-link to="/bar" class="text-decoration-none">
+        <i class="bi bi-bar-chart fs-4 cursor-pointer theme-icon"></i>
+      </router-link>
       <!-- Dark Mode Toggle Icon -->
       <i class="bi" :class="[isDarkMode ? 'bi-sun-fill' : 'bi-moon-fill', 'theme-icon', iconAnimating ? 'animate-icon' : '']" @click="handleDarkModeClick" style="font-size: 1.4rem; cursor: pointer;"></i>
     </div>
@@ -194,4 +197,7 @@ body {
 p {
   transition: background-color 0.5s ease, color 0.5s ease;
 }
+
+
+
 </style>

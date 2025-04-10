@@ -176,6 +176,7 @@ export default {
 <style scoped>
 .files-container {
   font-family: 'Segoe UI', Roboto, sans-serif;
+  height: 80vh; /* Adjust height as needed for the whole, this just makes it go at the top pretty much... */
 }
 
 .file-card {
@@ -191,6 +192,12 @@ export default {
 
 /* Hover styles for dark mode */
 body.dark-mode .file-card:hover {
+  background-color: #474747; /* Adjust to a dark gray or preferred color */
+  transform: scale(1.02);
+}
+
+/* file card dark mode */
+body.dark-mode .file-card {
   background-color: #333333; /* Adjust to a dark gray or preferred color */
   transform: scale(1.02);
 }
