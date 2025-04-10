@@ -332,11 +332,8 @@ export default {
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
-/* Table styles */
-.table-container {
-  width: 100%;
-  overflow-x: auto;
-}
+
+
 
 .table-header, .table-row {
   display: grid;
