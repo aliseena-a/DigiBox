@@ -1,5 +1,9 @@
 ALI:
 
+Solving problems with my routers 
+Problems with my D3.vue not fetching files correctly from backend
+Problem with my dark Mode doesn't ensure all texts are readable during dark
+
 KERSH:
 
 SIMON:

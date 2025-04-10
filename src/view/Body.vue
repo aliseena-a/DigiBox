@@ -168,7 +168,6 @@ export default {
 .files-browser-container {
   font-family: 'Segoe UI', Roboto, sans-serif;
   padding: 1rem;
-  margin-top: 72px; /* height of navbar */
   width: 80%; /* Adjust this to control the width of the container */
   min-width: 100%;
   min-height: calc(100vh - 72px);

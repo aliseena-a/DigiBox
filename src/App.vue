@@ -1,17 +1,19 @@
 <template>
-  <div class="d-flex">
-    <!-- Sidebar stays fixed on the left -->
-    <Sidebar :showSidebar="showSidebar" />
+  <div :class="['layout-wrapper', { 'home-layout': $route.path === '/home' || $route.path === '/trash' }]">
+    <div class="d-flex">
+      <Sidebar :showSidebar="showSidebar" />
 
-    <!-- Right side: everything else -->
-    <div class="main-area flex-grow-1">
-      <Navbar v-if="showNavbar" />
-      <div class="p-4">
-        <router-view />
+      <div class="main-area flex-grow-1">
+        <Navbar v-if="showNavbar" />
+        <div class="p-4">
+          <router-view />
+        </div>
       </div>
     </div>
   </div>
 </template>
+
+
 
 
 <script>

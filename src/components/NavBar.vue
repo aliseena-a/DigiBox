@@ -1,31 +1,5 @@
 <template>
-  <div class="navbar-container">
-    <!-- Search Bar aligned with page content -->
-    <div class="search-bar-wrapper ms-auto me-4">
-      <div class="input-group">
-        <input
-          type="search"
-          class="form-control"
-          placeholder="Search..."
-          v-model="searchQuery"
-          @input="filterItems"
-          @keydown.enter="handleSearch"
-        />
-        <button class="btn btn-primary" type="button" @click="handleSearch">
-          <i class="bi bi-search"></i>
-        </button>
-      </div>
-
-
-      <!-- Dropdown list -->
-      <ul v-if="filteredItems.length && searchQuery" class="dropdown-list">
-        <li v-for="item in filteredItems" :key="item" @click="selectItem(item)">
-          {{ item }}
-        </li>
-      </ul>
-    </div>
-
-
+  <div class="navbar-container">  
     <!-- Right-Aligned Icons -->
     <div class="d-flex align-items-center gap-4 ms-auto">
       <i class="bi bi-patch-question fs-4 cursor-pointer theme-icon"></i>

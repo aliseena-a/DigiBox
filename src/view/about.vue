@@ -53,7 +53,7 @@
           {
             name: 'Smit Kalathia',
             role: 'Frontend Developer',
-            contribution: 'Write Whatever.',
+            contribution: 'ID: 100871659',
             image: 'src/assets/member6.jpg' 
           }
         ]
@@ -110,7 +110,7 @@
     border-radius: 50%;
     margin-bottom: 10px; /* Reduced margin for compact layout */
   }
-  
+
   /* Member name */
   .member-card h3 {
     font-size: 18px; /* Smaller font size for names */
