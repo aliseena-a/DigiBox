@@ -256,11 +256,11 @@ label {
 
 /* Dark Mode Styles */
 body.dark-mode .login-wrapper {
-  background-color: #121212; /* Dark background for the page */
+  background-color: #202020; /* Dark background for the page */
 }
 
 body.dark-mode .login-card {
-  background-color: #1e1e1e; /* Dark background for the card */
+  background-color: #202020; /* Dark background for the card */
   color: #f1f1f1; /* Light text color */
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); /* Darker shadow */
 }
@@ -273,7 +273,7 @@ body.dark-mode label {
   color: #bbb; /* Light gray text for labels */
 }
 
-body.dark-mode .form-control {
+body.dark-mode .form-control {  
   background-color: #2a2a2a; /* Dark input fields */
   border: 1px solid #444; /* Dark border */
   color: #f1f1f1; /* Light text in inputs */

@@ -192,11 +192,11 @@ font-weight: 500;
 
 /* Dark Mode Styles */
 body.dark-mode .forgot-wrapper {
-background-color: #121212; /* Dark background for the page */
+background-color: #202020; /* Dark background for the page */
 }
 
 body.dark-mode .forgot-card {
-background-color: #1e1e1e; /* Dark background for the card */
+background-color: #202020; /* Dark background for the card */
 color: #f1f1f1; /* Light text color */
 box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3); /* Darker shadow */
 }
