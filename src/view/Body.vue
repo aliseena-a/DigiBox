@@ -21,27 +21,27 @@
 
     <!-- Table Section -->
     <div class="table-container">
-      <!-- Table Header -->
-      <div class="table-header">
-      <div class="header-name">Name</div>
-      <div class="header-updated">Updated</div>
-      <div class="header-size">Size</div>
-      </div>
+  <!-- Table Header -->
+  <div class="table-header">
+    <div class="header-name">Name</div>
+    <div class="header-updated">Updated</div>
+    <div class="header-size">Size</div>
+  </div>
 
-      <!-- Files List -->
-      <div v-for="(file, index) in files" :key="index" class="table-row">  
-        <div class="row-name">
-          <i :class="getFileIcon(file.type)" class="row-icon"></i>
-          <span class="row-text">{{ file.name }}</span>
-        </div>
-        <div class="row-updated">{{ file.date }}</div>
-        <div class="row-size">
-          <span>{{ file.size }}</span>
-          <Dropdown :fileIndex="index" :isOpen="dropdownIndex === index" @toggle="toggleDropdown" @delete="deleteFile"
-          @download="downloadFile" @rename="renameFile" />
-        </div>
-      </div>
+  <!-- Files List -->
+  <div v-for="(file, index) in files" :key="index" class="table-row">  
+    <div class="row-name">
+      <i :class="getFileIcon(file.type)" class="row-icon"></i>
+      <span class="row-text">{{ file.name }}</span>
     </div>
+    <div class="row-updated">{{ file.date }}</div>
+    <div class="row-size" style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="flex: 1; text-align: center;">{{ file.size }}</div>
+      <Dropdown :fileIndex="index" :isOpen="dropdownIndex === index" @toggle="toggleDropdown" @delete="deleteFile"
+      @download="downloadFile" @rename="renameFile" />
+    </div>
+  </div>
+</div>
   </div>
 </template>
 

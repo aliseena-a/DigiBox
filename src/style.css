@@ -78,6 +78,7 @@ button:focus-visible {
   }
 
    /* For trash page */
+   
   .layout-wrapper.trash-layout { 
     width: 80%;
     text-align: center;
@@ -95,7 +96,7 @@ button:focus-visible {
     position: relative;
     margin-left: auto; 
     align-self: flex-end;
-  }
+  } 
 
 
 @media (prefers-color-scheme: light) {
