@@ -246,7 +246,6 @@ export default {
       text.focus();
       text.select();
       // When the user clicks enter, it becomes the new name.
-
       //Request time!
       try {
         this.newfilename = await new Promise((resolve) => {

@@ -10,14 +10,16 @@ import multer from 'multer'
 
 // Firebase imports
 import { initializeApp } from 'firebase/app'
-import { getFirestore, collection, doc, getDocs, getDoc, setDoc, deleteDoc} from "firebase/firestore";
-import { getAuth, 
-    createUserWithEmailAndPassword, 
-    signInWithEmailAndPassword, 
-    GoogleAuthProvider,
-    sendPasswordResetEmail,
-    signOut} from "firebase/auth";
-import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
+import { getFirestore, collection, doc, getDocs, getDoc, setDoc, deleteDoc } from "firebase/firestore";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
+  signOut
+} from "firebase/auth";
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject, updateMetadata } from "firebase/storage";
 
 // Initialize the app
 const app = express()
@@ -34,14 +36,14 @@ const port = 3000
 // firebase variable, again, we're using express.
 // These are stored in an environment variable for security reasons.
 const firebaseConfig = {
-    apiKey: process.env.FIREBASE_API_KEY,
-    authDomain: process.env.FIREBASE_AUTH_DOMAIN,
-    projectId: process.env.FIREBASE_PROJECT_ID,
-    storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
-    messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
-    appId: process.env.FIREBASE_APP_ID,
-    measurementId: process.env.FIREBASE_MEASUREMENT_ID
-  };
+  apiKey: process.env.FIREBASE_API_KEY,
+  authDomain: process.env.FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.FIREBASE_PROJECT_ID,
+  storageBucket: process.env.FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.FIREBASE_APP_ID,
+  measurementId: process.env.FIREBASE_MEASUREMENT_ID
+};
 
 // Initialize Firebase
 const fbApp = initializeApp(firebaseConfig);
@@ -178,7 +180,7 @@ app.post('/upload', upload.single('file'), (req, res) => {
   const file = req.file;
 
   // Multer related stuff: https://www.npmjs.com/package/multer
-  const filename = file.originalname; 
+  const filename = file.originalname;
   const size = file.size;
 
   // User uses the body instead of file.
@@ -190,37 +192,38 @@ app.post('/upload', upload.single('file'), (req, res) => {
   // based on contextual info, but not enough time. This will be a placeholder for now
   const metadata = {
     contentType: file.mimetype,
-    definition: 'This is a '+file.mimetype+' file.'
+    definition: 'This is a ' + file.mimetype + ' file.'
   };
 
   // Now, we can upload the file to storage and generate a URL to access it.
-  const storageRef = ref(storage, 'files/'+user+'/'+filename);
+  const storageRef = ref(storage, 'files/' + user + '/' + filename);
 
   //After this, we can create a blob to access the file and upload to storage. (Taken from docs)
   uploadBytes(storageRef, file.buffer).then((snapshot) => {
     console.log('Uploaded a blob or file!');
-    return getDownloadURL(storageRef);})
+    return getDownloadURL(storageRef);
+  })
     .then((url) => {
       console.log('File available at', url);
 
-    // from the URL, we can create a new constant to store the file in the database.
-    const fileData = {
-      filename: filename,
-      url: url,
-      size: size,
-      user: user,
-      date: new Date().toDateString(), //Best for keeping track of when user uploaded the file
-      archived: false, //Need this for Trash 
-      metadata: metadata
-    };
+      // from the URL, we can create a new constant to store the file in the database.
+      const fileData = {
+        filename: filename,
+        url: url,
+        size: size,
+        user: user,
+        date: new Date().toDateString(), //Best for keeping track of when user uploaded the file
+        archived: false, //Need this for Trash 
+        metadata: metadata
+      };
 
-    // Now, we can add it to the database with setDoc
-    setDoc(doc(db, 'files/users/'+user, filename), fileData)
-      .then(() => {
-        // We send this as both a clog and a response to the client.
-        console.log('File data added to Firestore!');
-        res.status(200).send('File data added to Firestore!');
-      });
+      // Now, we can add it to the database with setDoc
+      setDoc(doc(db, 'files/users/' + user, filename), fileData)
+        .then(() => {
+          // We send this as both a clog and a response to the client.
+          console.log('File data added to Firestore!');
+          res.status(200).send('File data added to Firestore!');
+        });
     }).catch((error) => {
       console.error('Error uploading file:', error);
       res.status(500).send('Error uploading file');
@@ -243,8 +246,8 @@ app.get('/session', (req, res) => {
 });
 
 //Files call, used to get the files of that user from the database
-app.get('/files', async (req,res) => {
-  const {user, get_recent, is_archived } = req.query;
+app.get('/files', async (req, res) => {
+  const { user, get_recent, is_archived } = req.query;
 
   //Flags for recent files and archived files
   let recent_files_flag = false;
@@ -259,11 +262,11 @@ app.get('/files', async (req,res) => {
   console.log(archive_flag);
 
   //https://firebase.google.com/docs/firestore/query-data/get-data#get_multiple_documents_from_a_collection
-  const querySnapshot = await getDocs(collection(db, 'files/users/'+user));
+  const querySnapshot = await getDocs(collection(db, 'files/users/' + user));
   let file_array = [];
   const archive_array = [];
 
-  if(querySnapshot.empty) {
+  if (querySnapshot.empty) {
     res.status(200).send(file_array);
     console.log('No files found for user:', user);
     return;
@@ -271,9 +274,9 @@ app.get('/files', async (req,res) => {
 
   // Toggle for archived files
   querySnapshot.forEach((doc) => {
-    if(doc.data().archived == true){
+    if (doc.data().archived == true) {
       archive_array.push(doc.data());
-    } else{
+    } else {
       file_array.push(doc.data());
     }
   });
@@ -289,7 +292,7 @@ app.get('/files', async (req,res) => {
     const recent_files = file_array.slice(-5);
     res.status(200).send(recent_files);
     console.log('Recent files sent');
-  } else{
+  } else {
     res.status(200).send(file_array);
     console.log('Files sent');
   }
@@ -303,118 +306,154 @@ app.post('/rename', async (req, res) => {
   console.log('New Name:', newName);
 
   //Using the same function as upload, we can rename the file in the database.
-  const fileRef = doc(db, 'files/users/'+user, oldName);
+  const fileRef = doc(db, 'files/users/' + user, oldName);
+  const fileSnapshot = await getDoc(fileRef);
+
+  //check if file exists
+  if (!fileSnapshot.exists()) {
+    console.log('File does not exist');
+    return res.status(404).send('File does not exist');
+  }
+
+  //grab data from the old file to keep in new
+  const oldFile = fileSnapshot.data();
+  const newFile = {
+    ...oldFile,
+    filename: newName,
+    date: new Date().toDateString()
+  }
+
+  //Storage refs
+  const storageRef = ref(storage, 'files/' + user + '/' + oldName);
+  const newStorageRef = ref(storage, 'files/' + user + '/' + newName);
+
   // https://firebase.google.com/docs/firestore/manage-data/add-data#set_a_document
-  setDoc(fileRef, {filename: newName, date: new Date().toDateString()}, {merge: true})
-  .then(() => {
-    console.log('File renamed successfully!');
-    res.status(200).send('File renamed successfully!');
-  }).catch((error) => {
-    console.error('Error renaming file:', error);
-    res.status(500).send('Error renaming file');
+     try{
+      // Delete the old file from storage
+      const url = oldFile.url;
+      const response = await fetch(url);
+      const blob = await response.blob();
+
+      await uploadBytes(newStorageRef, blob);
+
+      //Now, we can delete the old file from storage
+      await deleteObject(storageRef);
+      console.log('Old file deleted from storage!');
+
+      const newURL = await getDownloadURL(newStorageRef);
+      newFile.url = newURL;
+
+      await setDoc(doc(db, 'files/users/' + user, newName), newFile, { merge: true });
+      console.log('File has been renamed successfully!');
+
+      deleteDoc(fileRef);
+      res.status(200).send('File has been renamed successfully!');
+     }catch(error){
+      console.error('Error renaming file:', error);
+      res.status(500).send('Error renaming file');
+     }
   });
-});
 
-// Download files endpoint
-app.get('/download', async (req, res) => {
-  console.log('Query params:', req.query);
-  try{
-    const { user, filename } = req.query;
+  // Download files endpoint
+  app.get('/download', async (req, res) => {
+    console.log('Query params:', req.query);
+    try {
+      const { user, filename } = req.query;
 
-    console.log('User:', user);
-    console.log('Filename:', filename);
-  
-    // Get the file URL from Firestore
-    const fileRef = doc(db, 'files/users/'+user, filename);
-    const fileDoc = await getDoc(fileRef);
+      console.log('User:', user);
+      console.log('Filename:', filename);
 
-    const url = fileDoc.data().url;
-    res.status(200).send(url);
-    console.log('File URL:', url);
+      // Get the file URL from Firestore
+      const fileRef = doc(db, 'files/users/' + user, filename);
+      const fileDoc = await getDoc(fileRef);
 
-  } catch(error) {
-    console.error('Error downloading file:', error);
-    res.status(500).send('Error downloading file');
-  };
-});
+      const url = fileDoc.data().url;
+      res.status(200).send(url);
+      console.log('File URL:', url);
 
-// Delete files endpoint
-app.get('/delete', async (req, res) => {
-  const { user, filename, in_trash } = req.query;
+    } catch (error) {
+      console.error('Error downloading file:', error);
+      res.status(500).send('Error downloading file');
+    };
+  });
 
-  //This is an archive flag, it will be useful
-  let archived = false;
-  if (in_trash === '1') {
-    archived = true;
-  }
+  // Delete files endpoint
+  app.get('/delete', async (req, res) => {
+    const { user, filename, in_trash } = req.query;
 
-  console.log('Archived:', archived);
+    //This is an archive flag, it will be useful
+    let archived = false;
+    if (in_trash === '1') {
+      archived = true;
+    }
 
-  const fileRef = doc(db, 'files/users/'+user, filename);
-  const storageRef = ref(storage, 'files/'+user+'/'+filename);
+    console.log('Archived:', archived);
 
-  if(archived == false){
-    // Now, for this, we update the doc.
-    setDoc(fileRef, {archived: true}, {merge: true})
-    .then(() => {
-      console.log('File has been archived!');
-      res.status(200).send('File has been archived!');
-    }).catch((error) => {
-      console.error('Error archiving file:', error);
-      res.status(500).send('Error archiving file');
-    });
-  } else{
-    //https://firebase.google.com/docs/storage/web/delete-files#delete_a_file
-    deleteObject(storageRef).then(() => {
-      console.log('File deleted from storage!');
+    const fileRef = doc(db, 'files/users/' + user, filename);
+    const storageRef = ref(storage, 'files/' + user + '/' + filename);
 
-      // File deletion for Firestore
-      deleteDoc(fileRef).then(() => {
-        console.log('File has officially been deleted!');
-        res.status(200).send('File has officially been deleted!');
+    if (archived == false) {
+      // Now, for this, we update the doc.
+      setDoc(fileRef, { archived: true }, { merge: true })
+        .then(() => {
+          console.log('File has been archived!');
+          res.status(200).send('File has been archived!');
+        }).catch((error) => {
+          console.error('Error archiving file:', error);
+          res.status(500).send('Error archiving file');
+        });
+    } else {
+      //https://firebase.google.com/docs/storage/web/delete-files#delete_a_file
+      deleteObject(storageRef).then(() => {
+        console.log('File deleted from storage!');
+
+        // File deletion for Firestore
+        deleteDoc(fileRef).then(() => {
+          console.log('File has officially been deleted!');
+          res.status(200).send('File has officially been deleted!');
+        }).catch((error) => {
+          console.error('Error deleting file:', error);
+          res.status(500).send('Error deleting file');
+        });
       }).catch((error) => {
-        console.error('Error deleting file:', error);
-        res.status(500).send('Error deleting file');
+        console.error('Error deleting file from storage:', error);
+        res.status(500).send('Error deleting file from storage');
       });
+    }
+  });
+
+  //Restore call, used to restore a file from the trash
+  app.get('/restore', async (req, res) => {
+    const { user, filename } = req.query;
+    const fileRef = doc(db, 'files/users/' + user, filename);
+
+    // Now, for this, we update the doc.
+    setDoc(fileRef, { archived: false }, { merge: true })
+      .then(() => {
+        console.log('File has been restored!');
+        res.status(200).send('File has been restored!');
+      }).catch((error) => {
+        console.error('Error archiving file:', error);
+        res.status(500).send('Error archiving file');
+      });
+  });
+
+  //Logout call, used to sign out the user
+  app.post('/logout', (req, res) => {
+    // If logged in, sign out the user, else throw error
+    signOut(auth).then(() => {
+      res.status(200).send('User logged out successfully');
     }).catch((error) => {
-      console.error('Error deleting file from storage:', error);
-      res.status(500).send('Error deleting file from storage');
+      res.status(400).send('Error logging out user');
     });
-  }
-});
-
-//Restore call, used to restore a file from the trash
-app.get('/restore', async (req, res) => {
-  const { user, filename} = req.query;
-  const fileRef = doc(db, 'files/users/'+user, filename);
-
-  // Now, for this, we update the doc.
-  setDoc(fileRef, {archived: false}, {merge: true})
-  .then(() => {
-    console.log('File has been restored!');
-    res.status(200).send('File has been restored!');
-  }).catch((error) => {
-    console.error('Error archiving file:', error);
-    res.status(500).send('Error archiving file');
   });
-});
 
-//Logout call, used to sign out the user
-app.post('/logout', (req, res) => {
-  // If logged in, sign out the user, else throw error
-  signOut(auth).then(() => {
-    res.status(200).send('User logged out successfully');
-  }).catch((error) => {
-    res.status(400).send('Error logging out user');
+  // Simple test route
+  app.get('/', (req, res) => {
+    res.send('Hello World!')
+  })
+
+  // Start the server
+  app.listen(port, () => {
+    console.log(`Server listening on port ${port}`);
   });
-});
-
-// Simple test route
-app.get('/', (req, res) => {
-  res.send('Hello World!')
-})
-
-// Start the server
-app.listen(port, () => {
-  console.log(`Server listening on port ${port}`);
-});
