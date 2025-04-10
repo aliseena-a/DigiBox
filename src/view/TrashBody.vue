@@ -13,11 +13,11 @@
     
     <!-- Recent Files Grid -->
     <div class="d-flex mb-4 gap-3 overflow-auto">
-      <div v-for="(file, index) in recentFiles" :key="index" class="file-card bg-light rounded p-3 text-center" style="min-width: 300px; width: 150px;">
-        <div class="file-icon mb-2">
-          <i :class="getFileIcon(file.type)" style="font-size: 32px;"></i>
+      <div v-for="(file, index) in recentFiles" :key="index" class="col">
+        <div class="card h-100 shadow-sm border-0 file-card text-center p-3">
+          <i :class="getFileIcon(file.type)" class="fs-1 mb-2"></i>
+          <div class="file-name text-truncate small fw-medium" :title="file.name">{{ file.name }}</div>
         </div>
-        <div class="file-name text-truncate" style="font-size: 12px;">{{ file.name }}</div>
       </div>
     </div>
     
@@ -32,72 +32,194 @@
     </div>
     
     <!-- Folders List -->
-    <div class="files-list">
-      <div v-for="(folder, index) in folders" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light cursor-pointer">
-        <div class="d-flex align-items-center" style="width: 50%;">
-          <i class="bi bi-folder-fill text-warning me-2" style="font-size: 24px;"></i>
-          <span>{{ folder.name }}</span>
-        </div>
-        <div style="width: 25%;">{{ folder.updated }}</div>
-        <div style="width: 25%;" class="d-flex justify-content-between">
-          <span>{{ folder.size }}</span>
+    <div v-for="(file, index) in files" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="min-width: 1300px;">   <!-- adjust min-width for size -->
+      <div class="d-flex align-items-center" style="width: 50%;">
+        <i :class="getFileIcon(file.type)" style="font-size: 24px;"></i>
+        <span class="fw-semibold">{{ file.name }}</span>
+      </div>
+      <div style="width: 25%;">{{ file.date }}</div>
+      <div style="width: 25%;" class="d-flex justify-content-between align-items-center">
+        <span>{{ file.size }}</span>
           <DropdownTrash
             :fileIndex="index" 
             :isOpen="dropdownIndex === index"
             @toggle="toggleDropdown"
             @delete="deleteFile"
-            @restore ="restoreFolder" />
+            @restore ="restoreFile" />
         </div>
       </div>
     </div>
-  </div>
 </template>
 
 <script>
-import NewButton from '../components/NewButton.vue';
 import DropdownTrash from '../components/TrashDropdown.vue';
+import axios from 'axios';
 export default {
   name: 'FilesBrowser',
   components: {
-    NewButton,
     DropdownTrash
   },
+  // For this, we have to return all the files based on the firestore 'files/user' collection.
   data() {
     return {
-      recentFiles: [
-        { name: '2016-01-22 11.jpg', type: 'image' },
-        { name: '2016-01-14 01.jpg', type: 'image' },
-        { name: 'mike.webdoc.html', type: 'code' },
-        { name: '2016-01-19 02.pdf', type: 'pdf' }
-      ],
-      folders: [
-        { name: 'My Box Notes', updated: 'Today by Ji Duff', size: '0 Files' },
-        { name: 'Default Sync Folder', updated: 'Oct 17, 2024', size: '0 Files' },
-        { name: '2022', updated: 'Today by Ji Duff', size: '0 Files' },
-        { name: '2021', updated: 'Today by Ji Duff', size: '0 Files' },
-        { name: '2020', updated: 'Today by Ji Duff', size: '0 Files' },
-        { name: '2019', updated: 'Today by Ji Duff', size: '0 Files' }
-      ],
+      user: null,
+      recentFiles: [],
+      files: [],
       dropdownIndex: null
     }
   },
-  methods: {
-    //Toggle dropdown visibility
-  toggleDropdown(index) {
-    this.dropdownIndex = this.dropdownIndex === index ? null : index;
-    event.stopPropagation(); //This line will Prevent the click from bubbling up
+  async created(){
+    await this.loadStuff();
   },
+  methods: {
+    // Load the user, stringify and get files
+    async loadStuff() {
+      this.user = await this.getSession();
+      this.user = JSON.stringify(this.user);
+      this.recentFiles = await this.getRecentFiles();
+      this.files = await this.getFiles();
+    },
+
+    //Code to get signed up user
+    async getSession() {
+          try {
+            // We have to get the email of the current user from the session.
+            const response = await axios.get('http://localhost:3000/session');
+            console.log('Session data:', response.data);
+            return response.data
+          } catch (error) {
+            console.error('Error fetching session:', error);
+          }
+        },
+      
+    //Code to get files
+    async getFiles() {
+      try{
+        const response = await axios.get('http://localhost:3000/files', {
+          params: {
+            user: this.user,
+            get_recent: '0',
+            is_archived: '1'
+          }
+        });
+        console.log('Files data:', response.data);
+
+        // Writing it to another array with just name, type and download url
+        const files = response.data.map(file => {
+          return {
+            name: file.filename,
+            type: this.simplifyType(file.metadata.contentType),
+            date: file.date,
+            size: Math.round(file.size/1024)+'KB',
+            download_url: file.url
+          };
+        });
+
+        console.log('Files:', files);
+        
+        return files;
+      }catch (error) {
+        console.error('Error fetching files:', error);
+      }
+    },
+
+    //Code to get the most recent files
+    async getRecentFiles() {
+      try{
+        const response = await axios.get('http://localhost:3000/files', {
+          params: {
+            user: this.user,
+            get_recent: '1',
+            is_archived: '1'
+          }
+        });
+        console.log('Files data:', response.data);
+
+        // Writing it to another array with just name, type and download url
+        const files = response.data.map(file => {
+          return {
+            name: file.filename,
+            type: this.simplifyType(file.metadata.contentType),
+            download_url: file.url
+          };
+        });
+
+        console.log('Files:', files);   
+        
+        return files;
+      }catch (error) {
+        console.error('Error fetching files:', error);
+      }
+    },
+
+    //Helper Function to simplify the type
+    simplifyType(type) {
+      if (type.startsWith('image/')) {
+        return 'image';
+      } else if(type.includes('pdf')) {
+        return 'pdf';
+      } else if(type.includes('html')) {
+        return 'code';
+      } else {
+        return '';
+      }
+    },
+
+    // Function to get the icon class based on file type
+    getFileIcon(type) {
+      switch(type) {
+        case 'image':
+          return 'bi bi-file-earmark-image text-success';
+        case 'code':
+          return 'bi bi-file-earmark-code text-danger';
+        case 'pdf':
+          return 'bi bi-file-earmark-pdf text-primary';
+        default:
+          return 'bi bi-file-earmark text-secondary';
+      }
+    },
+    toggleDropdown(index) {
+      this.dropdownIndex = this.dropdownIndex === index ? null : index;
+      event.stopPropagation(); // Prevent the click from bubbling up
+    },
 
   //delting the folder place holder
-  deleteFile(index) {
-    console.log(`Delete folder: ${this.folders[index].name}`);
-    this.dropdownIndex = null; //Closes dropdown after action
-  },
+  async deleteFile(index) {
+      this.file = this.files[index];
+      this.filename = this.file.name;
+      console.log(`Deleting file: ${this.filename}`);
+
+      try{
+        const request = await axios.get('http://localhost:3000/delete', {
+          params: {
+            user: this.user,
+            filename: this.filename,
+            in_trash: '1'
+          }
+        });
+        console.log('Success!');
+      }catch (error) {
+        console.error('Error deleting file:', error);
+      }
+    },
   //Restoreing the file handler
-  restoreFolder(index) {
-    console.log(`Restore folder: ${this.folders[index].name}`);
-    this.dropdownIndex = null; //Closes dropdown after action
-  },
+  async restoreFile(index) {
+      this.file = this.files[index];
+      this.filename = this.file.name;
+      console.log(`Deleting file: ${this.filename}`);
+
+      try{
+        const request = await axios.get('http://localhost:3000/restore', {
+          params: {
+            user: this.user,
+            filename: this.filename
+          }
+        });
+        console.log('File has been restored!');
+      }catch (error) {
+        console.error('Error deleting file:', error);
+      }
+    },
   handleClickOutside(event) {
    if (this.dropdownIndex !== null && !event.target.closest('.dropdown')) {
       this.dropdownIndex = null;

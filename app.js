@@ -10,7 +10,7 @@ import multer from 'multer'
 
 // Firebase imports
 import { initializeApp } from 'firebase/app'
-import { getFirestore, collection, doc, getDocs, setDoc} from "firebase/firestore";
+import { getFirestore, collection, doc, getDocs, getDoc, setDoc, deleteDoc} from "firebase/firestore";
 import { getAuth, 
     createUserWithEmailAndPassword, 
     signInWithEmailAndPassword, 
@@ -251,15 +251,16 @@ app.get('/files', async (req,res) => {
   let archive_flag = false;
   if (get_recent === '1') {
     recent_files_flag = true;
-  } else if (is_archived === '1') {
+  } if (is_archived === '1') {
     archive_flag = true;
   }
 
   console.log(recent_files_flag);
+  console.log(archive_flag);
 
   //https://firebase.google.com/docs/firestore/query-data/get-data#get_multiple_documents_from_a_collection
   const querySnapshot = await getDocs(collection(db, 'files/users/'+user));
-  const file_array = [];
+  let file_array = [];
   const archive_array = [];
 
   if(querySnapshot.empty) {
@@ -296,16 +297,15 @@ app.get('/files', async (req,res) => {
 
 // Rename a file endpoint
 app.post('/rename', async (req, res) => {
-  const { user, oldName, newName, extension } = req.body;
+  const { user, oldName, newName } = req.body;
   console.log('User:', user);
   console.log('Old Name:', oldName);
   console.log('New Name:', newName);
-  console.log('File Extension:', extension);
 
   //Using the same function as upload, we can rename the file in the database.
   const fileRef = doc(db, 'files/users/'+user, oldName);
   // https://firebase.google.com/docs/firestore/manage-data/add-data#set_a_document
-  setDoc(fileRef, {filename: newName+extension}, {merge: true})
+  setDoc(fileRef, {filename: newName, date: new Date().toDateString()}, {merge: true})
   .then(() => {
     console.log('File renamed successfully!');
     res.status(200).send('File renamed successfully!');
@@ -317,24 +317,25 @@ app.post('/rename', async (req, res) => {
 
 // Download files endpoint
 app.get('/download', async (req, res) => {
-  const { user, filename } = req.query;
-  console.log('User:', user);
-  console.log('Filename:', filename);
+  console.log('Query params:', req.query);
+  try{
+    const { user, filename } = req.query;
 
-  // Get the file URL from Firestore
-  const fileRef = doc(db, 'files/users/'+user, filename);
-  const url = fileRef.url;
+    console.log('User:', user);
+    console.log('Filename:', filename);
+  
+    // Get the file URL from Firestore
+    const fileRef = doc(db, 'files/users/'+user, filename);
+    const fileDoc = await getDoc(fileRef);
 
-  //Now, we can download the file from the URL.
-  //Taken from inside getDownloadURL of 
-  //https://firebase.google.com/docs/storage/web/download-files#download_data_via_url
-  const xhr = new XMLHttpRequest();
-  xhr.responseType = 'blob';
-  xhr.onload = (event) => {
-    const blob = xhr.response;
+    const url = fileDoc.data().url;
+    res.status(200).send(url);
+    console.log('File URL:', url);
+
+  } catch(error) {
+    console.error('Error downloading file:', error);
+    res.status(500).send('Error downloading file');
   };
-  xhr.open('GET', url);
-  xhr.send();
 });
 
 // Delete files endpoint
@@ -347,12 +348,14 @@ app.get('/delete', async (req, res) => {
     archived = true;
   }
 
+  console.log('Archived:', archived);
+
   const fileRef = doc(db, 'files/users/'+user, filename);
   const storageRef = ref(storage, 'files/'+user+'/'+filename);
 
   if(archived == false){
     // Now, for this, we update the doc.
-    setDoc(fileRef, {archived: false}, {merge: true})
+    setDoc(fileRef, {archived: true}, {merge: true})
     .then(() => {
       console.log('File has been archived!');
       res.status(200).send('File has been archived!');
