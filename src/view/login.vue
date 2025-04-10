@@ -5,29 +5,33 @@
         <img src="../assets/icon.png" alt="Icon" class="icon" />
       </div>
 
-
       <h1>Welcome!</h1>
+      
+      <!-- Error message display area -->
+      <div v-if="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+      
       <form @submit.prevent="login">
         <div class="form-group">
           <label for="email">Email</label>
-          <input
-            type="email"
-            id="email"
-            v-model="email"
-            class="form-control"
+          <input 
+            type="email" 
+            id="email" 
+            v-model="email" 
+            class="form-control" 
             placeholder="Enter your email"
           />
         </div>
 
-
         <div class="form-group">
           <label for="password">Password</label>
           <div class="password-wrapper">
-            <input
-              :type="showPassword ? 'text' : 'password'"
-              id="password"
-              v-model="password"
-              class="form-control"
+            <input 
+              :type="showPassword ? 'text' : 'password'" 
+              id="password" 
+              v-model="password" 
+              class="form-control" 
               placeholder="Enter your password"
             />
             <span class="toggle-password" @click="togglePasswordVisibility">
@@ -39,17 +43,14 @@
           </div>
         </div>
 
-
         <button type="submit" class="login-button">Log In</button>
       </form>
-
 
       <div class="d-flex align-items-center my-3">
         <hr class="flex-grow-1" style="height: 1px; background-color: #ddd;" />
         <span class="mx-2 text-muted">or</span>
         <hr class="flex-grow-1" style="height: 1px; background-color: #ddd;" />
       </div>
-
 
       <div class="signup-prompt">
         Don't have an account? <router-link to="/signup" class="signup-link">Sign up</router-link>
@@ -58,10 +59,8 @@
   </div>
 </template>
 
-
 <script>
 import axios from 'axios';
-
 
 export default {
   name: 'LoginPage',
@@ -74,10 +73,10 @@ export default {
     }
   },
   methods: {
-  togglePasswordVisibility() {
-    this.showPassword = !this.showPassword;
-  },
-  async login() {
+    togglePasswordVisibility() {
+      this.showPassword = !this.showPassword;
+    },
+    async login() {
     this.errorMessage = ''; // Clear previous error
     try {
       const response = await fetch('http://localhost:3000/login', {
@@ -90,22 +89,33 @@ export default {
           password: this.password
         })
       });
+        
+        if (!response.ok) {
+          // Handle specific error codes from backend
+          if (data.errorCode === 'auth/wrong-password') {
+            this.errorMessage = 'Incorrect password. Please try again.';
+          } else if (data.errorCode === 'auth/invalid-credential') {
+            this.errorMessage = 'Please check your email and password.';
+          } else if (data.errorCode === 'auth/user-not-found') {
+            this.errorMessage = 'Email not registered. Please check your email or sign up.';
+          } else if (data.errorCode === 'auth/invalid-email') {
+            this.errorMessage = 'Invalid email format.';
+          } else if (data.errorCode === 'auth/too-many-requests') {
+            this.errorMessage = 'Too many failed login attempts. Please try again later.';
+          } else {
+            // Fallback to general error or server provided message
+            this.errorMessage = data.errorMessage || 'Login failed. Please try again.';
+          }
+          return;
+        }
 
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        this.errorMessage = errorData?.errorMessage || 'Login failed';
-        return;
+        // If login successful
+        this.$router.push('/home'); // or wherever
+      } catch (error) {
+        this.errorMessage = 'Please check your email and password.';
+        console.error('Login error:', error);
       }
-
-
-      // If login successful
-      this.$router.push('/home'); // or wherever
-    } catch (error) {
-      this.errorMessage = 'Something went wrong. Please try again.';
     }
-  }
- 
   }
 }
 </script>
@@ -286,7 +296,7 @@ body.dark-mode .login-wrapper {
 }
 
 body.dark-mode .login-card {
-  background-color: #1e1e1e; /* Dark background for the card */
+  background-color: #202020; /* Dark background for the card */
   color: #f1f1f1; /* Light text color */
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); /* Darker shadow */
 }
@@ -355,5 +365,34 @@ body.dark-mode .login-with-google-btn {
 
 body.dark-mode .login-with-google-btn:focus {
   background-color: #333;
+}
+
+.error-message {
+  background-color: #fde8e8;
+  color: #e53e3e;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  text-align: left;
+  border-left: 4px solid #e53e3e;
+}
+.password-wrapper {
+  position: relative;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+  user-select: none;
+}
+
+.forgotpassword {
+  text-align: right;
+  margin-top: 8px;
 }
 </style>

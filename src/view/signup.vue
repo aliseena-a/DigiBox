@@ -5,9 +5,12 @@
         <img src="../assets/icon.png" alt="Icon" class="icon" />
       </div>
 
-
       <h1>Create Account</h1>
-
+      
+      <!-- Error message display area -->
+      <div v-if="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
 
       <div class="form-group">
         <label for="email">Email</label>
@@ -20,19 +23,18 @@
         />
       </div>
 
-
       <div class="form-group">
         <div class="password-wrapper">
           <label for="password">Password</label>
           <input
-        :type="showPassword ? 'text' : 'password'"
-        id="password"
-        v-model="password"
-        class="form-control"
-        placeholder="Create a password"
+            :type="showPassword ? 'text' : 'password'"
+            id="password"
+            v-model="password"
+            class="form-control"
+            placeholder="Create a password"
           />
           <span class="toggle-password" @click="togglePasswordVisibility">
-        <i :class="showPassword ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
+            <i :class="showPassword ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
           </span>
         </div>
       </div>
@@ -40,21 +42,19 @@
         <div class="password-wrapper">
           <label for="confirmPassword">Confirm Password</label>
           <input
-        :type="showConfirmPassword ? 'text' : 'password'"
-        id="confirmPassword"
-        v-model="confirmPassword"
-        class="form-control"
-        placeholder="Confirm your password"
+            :type="showConfirmPassword ? 'text' : 'password'"
+            id="confirmPassword"
+            v-model="confirmPassword"
+            class="form-control"
+            placeholder="Confirm your password"
           />
           <span class="toggle-password" @click="toggleConfirmPasswordVisibility">
-        <i :class="showConfirmPassword ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
+            <i :class="showConfirmPassword ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
           </span>
         </div>
       </div>
 
-
       <button @click="register" class="login-button">Sign Up</button>
-
 
       <div class="signup-prompt">
         Already have an account?
@@ -64,10 +64,8 @@
   </div>
 </template>
 
-
 <script>
 import axios from "axios";
-
 
 export default {
   name: "RegisterPage",
@@ -78,6 +76,7 @@ export default {
       confirmPassword: "",
       showPassword: false,
       showConfirmPassword: false,
+      errorMessage: "",
     };
   },
   methods: {
@@ -88,22 +87,51 @@ export default {
       this.showConfirmPassword = !this.showConfirmPassword;
     },
     async register() {
+      // Clear previous error messages
+      this.errorMessage = "";
+      
       try {
-        const response = await axios.post("http://localhost:3000/register", {
-          email: this.email,
-          password: this.password,
-          confirmPassword: this.confirmPassword,
+        const response = await fetch("http://localhost:3000/register", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            email: this.email,
+            password: this.password,
+            confirmPassword: this.confirmPassword,
+          }),
         });
 
+        // Parse the response
+        const data = await response.text();
+        
+        if (!response.ok) {
+          // Handle specific error messages from backend
+          if (data.includes("Please provide email")) {
+            this.errorMessage = "Please fill in all fields";
+          } else if (data.includes("Invalid email format")) {
+            this.errorMessage = "Please enter a valid email address";
+          } else if (data.includes("Password must be at least")) {
+            this.errorMessage = "Password must be at least 6 characters and include a number, uppercase letter, lowercase letter, and special character";
+          } else if (data.includes("Passwords do not match")) {
+            this.errorMessage = "Passwords do not match";
+          } else if (data.includes("Email is already in use")) {
+            this.errorMessage = "This email is already registered. Please use another email or login";
+            } else if (data.includes("auth/email-already-in-use")) {
+            this.errorMessage = "This email is already registered. Please use another email or login";
+            } else {
+            // Default error message
+            this.errorMessage = data || "Registration failed";
+            }
+          return;
+        }
 
-        console.log("Registration successful:", response.data);
+        console.log("Registration successful:", data);
         this.$router.push("/login");
       } catch (error) {
-        console.error(
-          "Registration failed:",
-          error.response?.data || error.message
-        );
-        alert(error.response?.data || "Registration failed");
+        console.error("Registration failed:", error);
+        this.errorMessage = "Something went wrong with the server. Please try again later.";
       }
     },
   },
@@ -271,5 +299,33 @@ body.dark-mode .signup-link {
 
 body.dark-mode .signup-link:hover {
   text-decoration: underline;
+}
+.password-wrapper {
+  position: relative;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 14px;
+  top: 70%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+  user-select: none;
+}
+
+.forgotpassword {
+  text-align: right;
+  margin-top: 8px;
+}
+.error-message {
+  background-color: #fde8e8;
+  color: #e53e3e;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  text-align: left;
+  border-left: 4px solid #e53e3e;
 }
 </style>

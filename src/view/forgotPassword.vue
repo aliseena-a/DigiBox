@@ -7,6 +7,16 @@
       
       <h1>Reset Password</h1>
       
+      <!-- Success message display area -->
+      <div v-if="successMessage" class="success-message">
+        {{ successMessage }}
+      </div>
+      
+      <!-- Error message display area -->
+      <div v-if="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+      
       <div class="form-group">
         <label for="email">Email</label>
         <input 
@@ -17,7 +27,6 @@
           placeholder="Enter your email"
         />
       </div>
-
       
       <button @click="forgotPassword" class="login-button">Send email</button>
       
@@ -29,37 +38,60 @@
 </template>
 
 <script>
-import axios from 'axios';
-
 export default {
-name: 'ForgotPasswordPage',
-data() {
-  return {
-    email: ''
+  name: 'ForgotPasswordPage',
+  data() {
+    return {
+      email: '',
+      errorMessage: '',
+      successMessage: ''
+    }
+  },
+  methods: {
+    async forgotPassword() {
+      // Clear previous messages
+      this.errorMessage = '';
+      this.successMessage = '';
+      
+      if (!this.email) {
+        this.errorMessage = 'Please enter your email address';
+        return;
+      }
+      
+      try {
+        const response = await fetch('http://localhost:3000/forgotpassword', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            email: this.email
+          })
+        });
+        
+        const data = await response.text();
+        
+        if (!response.ok) {
+          // Handle different error cases
+          if (data.includes('Invalid email format')) {
+            this.errorMessage = 'Please enter a valid email address';
+          } else if (data.includes('Email not registered')) {
+            this.errorMessage = 'This email is not registered in our system';
+          } else {
+            this.errorMessage = data || 'An error occurred. Please try again.';
+          }
+          return;
+        }
+        
+        // Success case
+        this.successMessage = 'An email has been sent with instructions to reset your password';
+        this.email = ''; // Clear the email field
+      } catch (error) {
+        console.error('Error details:', error);
+        this.errorMessage = 'Unable to connect to the server. Please try again later.';
+      }
+    }
   }
-},
-methods: {
-  async forgotPassword() {
-if (!this.email) {
-  alert('Please enter your email address');
-  return;
-}
-
-try {
-  const response = await axios.post('http://localhost:3000/forgotpassword', {
-    email: this.email
-  });
-
-  alert('An email has been sent to your email address with instructions to reset your password.');
-  this.email = ''; 
-} catch (error) {
-  console.error('Error details:', error.response || error);
-  alert('An error occurred while sending the email. Please try again later.');
-}
-}
-
-}
-
 }
 </script>
 
@@ -211,5 +243,28 @@ color: #0d6efd;
 
 body.dark-mode .signup-link:hover { 
 text-decoration: underline;
+}
+
+.error-message {
+  background-color: #fde8e8;
+  color: #e53e3e;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  text-align: left;
+  border-left: 4px solid #e53e3e;
+}
+
+/* Success message styling */
+.success-message {
+  background-color: #e6f7ef;
+  color: #10b981;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  text-align: left;
+  border-left: 4px solid #10b981;
 }
 </style>
