@@ -23,8 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-*.env
-yoyo.txt
+*.mp4
 
 # Local env files
 .env

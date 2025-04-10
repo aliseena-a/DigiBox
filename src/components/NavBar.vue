@@ -75,13 +75,6 @@ export default {
 };
 </script>
 
-
-
-
-
-
-
-
 <style scoped>
 .navbar-container {
   position: fixed;
@@ -287,8 +280,6 @@ body.dark-mode a:hover {
     transform: rotate(360deg) scale(1);
   }
 }
-
-
 
 
 /* dark mode transitions*/
