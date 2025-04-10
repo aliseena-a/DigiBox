@@ -19,7 +19,7 @@ import { getAuth,
     signOut,
     fetchSignInMethodsForEmail
   } from "firebase/auth";
-import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 
 // Initialize the app
 const app = express()
@@ -73,6 +73,7 @@ const checkIfEmailExists = async (email) => {
   try {
     const auth = getAuth();
     const methods = await fetchSignInMethodsForEmail(auth, email);
+    console.log('Methods:', methods.length);
     return methods.length > 0; // If methods are returned, email is registered
   } catch (error) {
     throw new Error('Error checking email availability');
@@ -153,6 +154,7 @@ app.post('/login', (req, res) => {
 
 app.post('/forgotpassword', async (req, res) => {
   const { email } = req.body;
+  console.log(email);
 
   // Check if email is provided
   if (!email) {
@@ -180,9 +182,6 @@ app.post('/forgotpassword', async (req, res) => {
     res.status(500).send({ error: 'Internal Server Error' });
   }
 });
-
-
-
 
 //Code taken from https://firebase.google.com/docs/storage/web/upload-files and
 // https://firebase.google.com/docs/firestore/manage-data/add-data
@@ -260,10 +259,13 @@ app.get('/session', (req, res) => {
 });
 
 app.get('/files', async (req,res) => {
-  const user = req.query.user;
+  const {user, get_recent, is_archived } = req.query;
   let recent_files_flag = false;
-  if (req.query.get_recent === '1') {
+  let archive_flag = false;
+  if (get_recent === '1') {
     recent_files_flag = true;
+  } else if (is_archived === '1') {
+    archive_flag = true;
   }
 
   console.log(recent_files_flag);
@@ -271,6 +273,7 @@ app.get('/files', async (req,res) => {
   //https://firebase.google.com/docs/firestore/query-data/get-data#get_multiple_documents_from_a_collection
   const querySnapshot = await getDocs(collection(db, 'files/users/'+user));
   const file_array = [];
+  const archive_array = [];
 
   if(querySnapshot.empty) {
     res.status(200).send(file_array);
@@ -278,20 +281,131 @@ app.get('/files', async (req,res) => {
     return;
   }
 
+  // Toggle for archived files
   querySnapshot.forEach((doc) => {
-    file_array.push(doc.data());
+    if(doc.data().archived == true){
+      archive_array.push(doc.data());
+    } else{
+      file_array.push(doc.data());
+    }
   });
+
+  // Replace with archive_array if user is in trash
+  if (archive_flag == true) {
+    file_array = archive_array;
+  }
 
   // This flag represents whether the user wants to get recent files or all files.
   // For this, we get the 4 most recent files from the database.
   if (recent_files_flag == true) {
-    const recent_files = file_array.slice(-4);
+    const recent_files = file_array.slice(-5);
     res.status(200).send(recent_files);
     console.log('Recent files sent');
   } else{
     res.status(200).send(file_array);
     console.log('Files sent');
   }
+});
+
+// Rename a file endpoint
+app.post('/rename', async (req, res) => {
+  const { user, oldName, newName, extension } = req.body;
+  console.log('User:', user);
+  console.log('Old Name:', oldName);
+  console.log('New Name:', newName);
+  console.log('File Extension:', extension);
+
+  //Using the same function as upload, we can rename the file in the database.
+  const fileRef = doc(db, 'files/users/'+user, oldName);
+  // https://firebase.google.com/docs/firestore/manage-data/add-data#set_a_document
+  setDoc(fileRef, {filename: newName+extension}, {merge: true})
+  .then(() => {
+    console.log('File renamed successfully!');
+    res.status(200).send('File renamed successfully!');
+  }).catch((error) => {
+    console.error('Error renaming file:', error);
+    res.status(500).send('Error renaming file');
+  });
+});
+
+// Download files endpoint
+app.get('/download', async (req, res) => {
+  const { user, filename } = req.query;
+  console.log('User:', user);
+  console.log('Filename:', filename);
+
+  // Get the file URL from Firestore
+  const fileRef = doc(db, 'files/users/'+user, filename);
+  const url = fileRef.url;
+
+  //Now, we can download the file from the URL.
+  //Taken from inside getDownloadURL of 
+  //https://firebase.google.com/docs/storage/web/download-files#download_data_via_url
+  const xhr = new XMLHttpRequest();
+  xhr.responseType = 'blob';
+  xhr.onload = (event) => {
+    const blob = xhr.response;
+  };
+  xhr.open('GET', url);
+  xhr.send();
+});
+
+// Delete files endpoint
+app.get('/delete', async (req, res) => {
+  const { user, filename, in_trash } = req.query;
+
+  //This is an archive flag, it will be useful
+  let archived = false;
+  if (in_trash === '1') {
+    archived = true;
+  }
+
+  const fileRef = doc(db, 'files/users/'+user, filename);
+  const storageRef = ref(storage, 'files/'+user+'/'+filename);
+
+  if(archived == false){
+    // Now, for this, we update the doc.
+    setDoc(fileRef, {archived: false}, {merge: true})
+    .then(() => {
+      console.log('File has been archived!');
+      res.status(200).send('File has been archived!');
+    }).catch((error) => {
+      console.error('Error archiving file:', error);
+      res.status(500).send('Error archiving file');
+    });
+  } else{
+    //https://firebase.google.com/docs/storage/web/delete-files#delete_a_file
+    deleteObject(storageRef).then(() => {
+      console.log('File deleted from storage!');
+
+      // File deletion for Firestore
+      deleteDoc(fileRef).then(() => {
+        console.log('File has officially been deleted!');
+        res.status(200).send('File has officially been deleted!');
+      }).catch((error) => {
+        console.error('Error deleting file:', error);
+        res.status(500).send('Error deleting file');
+      });
+    }).catch((error) => {
+      console.error('Error deleting file from storage:', error);
+      res.status(500).send('Error deleting file from storage');
+    });
+  }
+});
+
+app.get('/restore', async (req, res) => {
+  const { user, filename} = req.query;
+  const fileRef = doc(db, 'files/users/'+user, filename);
+
+  // Now, for this, we update the doc.
+  setDoc(fileRef, {archived: false}, {merge: true})
+  .then(() => {
+    console.log('File has been restored!');
+    res.status(200).send('File has been restored!');
+  }).catch((error) => {
+    console.error('Error archiving file:', error);
+    res.status(500).send('Error archiving file');
+  });
 });
 
 app.post('/logout', (req, res) => {
@@ -311,23 +425,3 @@ app.get('/', (req, res) => {
 app.listen(port, () => {
   console.log(`Server listening on port ${port}`);
 });
-
-
-// retrieve data from the firebase database
-app.get("/data", async (req, res) => {
-  try {
-    const querySnapshot = await getDocs(collection(db, "files"));
-    const data = [];
-
-    querySnapshot.forEach((doc) => {
-      data.push({ id: doc.id, ...doc.data() });
-    });
-
-    res.status(200).json({ message: "Data retrieved", data });
-  } catch (error) {
-    console.error("Error getting documents:", error);
-    res.status(500).json({ message: "Failed to retrieve data" });
-  }
-});
-
-//connecting login page to the database

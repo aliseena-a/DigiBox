@@ -5,9 +5,7 @@
       <div class="d-flex align-items-center">
         <h1 class="mb-0 fs-3 fw-semibold">📁 All Files</h1>
       </div>
-      <NewButton class="btn btn-primary text-white shadow-sm d-flex align-items-center gap-1">
-        <i class="bi bi-plus-lg"></i> New
-      </NewButton>
+      <NewButton />
     </div>
 
     <!-- Recent Files Section -->
@@ -29,14 +27,14 @@
     </div>
 
     <!-- Folders List -->
-    <div v-for="(folder, index) in folders" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="min-width: 1300px;">   <!-- adjust min-width for size -->
+    <div v-for="(file, index) in files" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="min-width: 1300px;">   <!-- adjust min-width for size -->
       <div class="d-flex align-items-center" style="width: 50%;">
-        <i class="bi bi-folder-fill text-warning me-2 fs-5"></i>
-        <span class="fw-semibold">{{ folder.name }}</span>
+        <i :class="getFileIcon(file.type)" style="font-size: 24px;"></i>
+        <span class="fw-semibold">{{ file.name }}</span>
       </div>
-      <div style="width: 25%;">{{ folder.updated }}</div>
+      <div style="width: 25%;">{{ file.date }}</div>
       <div style="width: 25%;" class="d-flex justify-content-between align-items-center">
-        <span>{{ folder.size }}</span>
+        <span>{{ file.size }}</span>
         <i class="bi bi-three-dots-vertical text-muted cursor-pointer"></i>
       </div>
     </div>
@@ -56,18 +54,16 @@ export default {
   // For this, we have to return all the files based on the firestore 'files/user' collection.
   data() {
     return {
+      user: null,
       recentFiles: [],
-      folders: [
-        { name: 'My Box Notes', updated: 'Today by Ji Duff', size: '0 Files' },
-        { name: 'Default Sync Folder', updated: 'Oct 17, 2024', size: '0 Files' },
-        { name: '2022', updated: 'Today by Ji Duff', size: '0 Files' },
-        { name: '2021', updated: 'Today by Ji Duff', size: '0 Files' },
-        { name: '2020', updated: 'Today by Ji Duff', size: '0 Files' },
-        { name: '2019', updated: 'Today by Ji Duff', size: '0 Files' }
-      ]
+      files: [],
     }
   },
+  async created(){
+    await this.loadStuff();
+  },
   methods: {
+    // Load the user, stringify and get files
     async loadStuff() {
       this.user = await this.getSession();
       this.user = JSON.stringify(this.user);
@@ -75,6 +71,7 @@ export default {
       this.files = await this.getFiles();
     },
 
+    //Code to get signed up user
     async getSession() {
           try {
             // We have to get the email of the current user from the session.
@@ -85,12 +82,15 @@ export default {
             console.error('Error fetching session:', error);
           }
         },
+      
+    //Code to get files
     async getFiles() {
       try{
         const response = await axios.get('http://localhost:3000/files', {
           params: {
             user: this.user,
-            get_recent: '0'
+            get_recent: '0',
+            is_archived: '0'
           }
         });
         console.log('Files data:', response.data);
@@ -113,12 +113,15 @@ export default {
         console.error('Error fetching files:', error);
       }
     },
+
+    //Code to get the most recent files
     async getRecentFiles() {
       try{
         const response = await axios.get('http://localhost:3000/files', {
           params: {
             user: this.user,
-            get_recent: '1'
+            get_recent: '1',
+            is_archived: '0'
           }
         });
         console.log('Files data:', response.data);
@@ -139,7 +142,8 @@ export default {
         console.error('Error fetching files:', error);
       }
     },
-    //Function to simplify the type
+
+    //Helper Function to simplify the type
     simplifyType(type) {
       if (type.startsWith('image/')) {
         return 'image';
