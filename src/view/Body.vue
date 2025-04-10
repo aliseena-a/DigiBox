@@ -23,22 +23,22 @@
     <div class="table-container">
       <!-- Table Header -->
       <div class="table-header">
-        <div class="header-name">Name</div>
-        <div class="header-updated">Updated</div>
-        <div class="header-size">Size</div>
+      <div class="header-name">Name</div>
+      <div class="header-updated">Updated</div>
+      <div class="header-size">Size</div>
       </div>
 
       <!-- Folders List -->
-      <div v-for="(file, index) in files" :key="index" class="table-row">  
-        <div class="row-name">
-          <i :class="getFileIcon(file.type)" class="row-icon"></i>
-          <span class="row-text">{{ file.name }}</span>
-        </div>
-        <div class="row-updated">{{ file.date }}</div>
-        <div class="row-size">
-          <span>{{ file.size }}</span>
-          <i class="bi bi-three-dots-vertical options-icon"></i>
-        </div>
+      <div v-for="(file, index) in files" :key="index" class="table-row">
+      <div class="row-name">
+        <i :class="getFileIcon(file.type)" class="row-icon"></i>
+        <span class="row-text">{{ file.name }}</span>
+      </div>
+      <div class="row-updated">{{ file.date }}</div>
+      <div class="row-size" style="display: flex; justify-content: space-between; align-items: center;">
+        <div style="flex: 1; text-align: center;">{{ file.size }}</div>
+        <i class="bi bi-three-dots-vertical options-icon"></i>
+      </div>
       </div>
     </div>
   </div>
