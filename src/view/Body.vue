@@ -69,6 +69,7 @@ export default {
     await this.loadStuff();
   },
   methods: {
+    // Load the user, stringify and get files
     async loadStuff() {
       this.user = await this.getSession();
       this.user = JSON.stringify(this.user);
@@ -76,6 +77,7 @@ export default {
       this.files = await this.getFiles();
     },
 
+    //Code to get signed up user
     async getSession() {
           try {
             // We have to get the email of the current user from the session.
@@ -86,6 +88,8 @@ export default {
             console.error('Error fetching session:', error);
           }
         },
+      
+    //Code to get files
     async getFiles() {
       try{
         const response = await axios.get('http://localhost:3000/files', {
@@ -114,6 +118,8 @@ export default {
         console.error('Error fetching files:', error);
       }
     },
+
+    //Code to get the most recent files
     async getRecentFiles() {
       try{
         const response = await axios.get('http://localhost:3000/files', {
@@ -140,7 +146,8 @@ export default {
         console.error('Error fetching files:', error);
       }
     },
-    //Function to simplify the type
+
+    //Helper Function to simplify the type
     simplifyType(type) {
       if (type.startsWith('image/')) {
         return 'image';
