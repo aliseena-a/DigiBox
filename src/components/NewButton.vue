@@ -1,5 +1,5 @@
 <template>
-    <button class="btn btn-outline-secondary r  ounded-3 px-3" @click="upload()">
+    <button class="btn btn-outline-secondary rounded-3 px-3" @click="upload()">
         New <i class="bi bi-plus ms-1"></i>
     </button>
 </template>
