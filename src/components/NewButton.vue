@@ -41,7 +41,8 @@ export default {
                             throw new Error(`Upload failed with status: ${response.status}`);
                         }
                         // The server sends plain text URL, not JSON
-                        console.log('Upload successful:', response);
+                        console.log('Upload successful:', response); 
+                        this.$router.go() //Refresh
                         return response.text(); 
                     })
                     .catch(error => {

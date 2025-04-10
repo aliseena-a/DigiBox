@@ -198,6 +198,7 @@ export default {
           }
         });
         console.log('Success!');
+        this.$router.go() //Refresh
       }catch (error) {
         console.error('Error deleting file:', error);
       }
@@ -216,6 +217,7 @@ export default {
           }
         });
         console.log('File has been restored!');
+        this.$router.go() //Refresh
       }catch (error) {
         console.error('Error deleting file:', error);
       }

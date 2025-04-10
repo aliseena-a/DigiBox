@@ -187,6 +187,7 @@ export default {
           }
         });
         console.log('Success!');
+        this.$router.go() //Refresh
       } catch (error) {
         console.error('Error deleting file:', error);
       }
@@ -258,6 +259,7 @@ export default {
             newName: this.newfilename
         });
         console.log('Successfully renamed to:', request.data);
+        this.$router.go() //Refresh
       } catch (error) {
         console.error('Error renaming file:', error);
       }

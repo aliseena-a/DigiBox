@@ -21,7 +21,7 @@ import {
   sendPasswordResetEmail,
   signOut
 } from "firebase/auth";
-import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject, updateMetadata } from "firebase/storage";
+import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject} from "firebase/storage";
 
 // Initialize the app
 const app = express()
