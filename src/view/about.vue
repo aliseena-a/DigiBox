@@ -35,7 +35,7 @@
           {
             name: 'Moez Khan',
             role: 'Frontend Developer',
-            contribution: 'Write Whatever.',
+            contribution: 'ID: 100876478',
             image: 'src/assets/member3.jpg' 
           },
           {

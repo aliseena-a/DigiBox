@@ -4,36 +4,45 @@
       <div class="icon-container">
         <img src="../assets/icon.png" alt="Icon" class="icon" />
       </div>
-      
+
+
       <h1>Welcome!</h1>
       <form @submit.prevent="login">
-      <div class="form-group">
-        <label for="email">Email</label>
-        <input 
-          type="email" 
-          id="email" 
-          v-model="email" 
-          class="form-control" 
-          placeholder="Enter your email"
-        />
-      </div>
-      
-      <div class="form-group">
-        <label for="password">Password</label>
-        <input 
-          type="password" 
-          id="password" 
-          v-model="password" 
-          class="form-control" 
-          placeholder="Enter your password"
-        />
-        <div class="forgotpassword">
-       <router-link to="/forgotpassword" class="forgot-password">Forgot password?</router-link>
-      </div>
-      </div>
-      
-      <button type="submit" @click="login" class="login-button">Log In</button>
-    </form>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            v-model="email"
+            class="form-control"
+            placeholder="Enter your email"
+          />
+        </div>
+
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-wrapper">
+            <input
+              :type="showPassword ? 'text' : 'password'"
+              id="password"
+              v-model="password"
+              class="form-control"
+              placeholder="Enter your password"
+            />
+            <span class="toggle-password" @click="togglePasswordVisibility">
+              <i :class="showPassword ? 'fa fa-eye' : 'fa fa-eye-slash'"></i>
+            </span>
+          </div>
+          <div class="forgotpassword">
+            <router-link to="/forgotpassword" class="forgot-password">Forgot password?</router-link>
+          </div>
+        </div>
+
+
+        <button type="submit" class="login-button">Log In</button>
+      </form>
+
 
       <div class="d-flex align-items-center my-3">
         <hr class="flex-grow-1" style="height: 1px; background-color: #ddd;" />
@@ -41,74 +50,83 @@
         <hr class="flex-grow-1" style="height: 1px; background-color: #ddd;" />
       </div>
 
+
       <div class="signup-prompt">
         Don't have an account? <router-link to="/signup" class="signup-link">Sign up</router-link>
       </div>
-      
-
-      <!-- line between the 2 -->
-
-
     </div>
   </div>
 </template>
 
+
 <script>
 import axios from 'axios';
+
 
 export default {
   name: 'LoginPage',
   data() {
     return {
       email: '',
-      password: ''
+      password: '',
+      showPassword: false,
+      errorMessage: ''
     }
   },
   methods: {
-    async login() {
-      try {
-        const response = await axios.post('http://localhost:3000/login', {
+  togglePasswordVisibility() {
+    this.showPassword = !this.showPassword;
+  },
+  async login() {
+    this.errorMessage = ''; // Clear previous error
+    try {
+      const response = await fetch('http://localhost:3000/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
           email: this.email,
           password: this.password
-        });
+        })
+      });
 
-        console.log('Login successful:', response.data);
-        this.$router.push('/home');
-      } catch (error) {
-        console.error('Login failed:', error.response?.data || error.message);
-        alert(error.response?.data?.errorMessage || 'Login failed');
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        this.errorMessage = errorData?.errorMessage || 'Login failed';
+        return;
       }
+
+
+      // If login successful
+      this.$router.push('/home'); // or wherever
+    } catch (error) {
+      this.errorMessage = 'Something went wrong. Please try again.';
     }
   }
-};
-
-//google signin
-
+ 
+  }
+}
 </script>
 
 
-
-
 <style scoped>
-/* General Styles */
 .login-wrapper {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 20px 0;
-  min-height: 100vh;
   box-sizing: border-box;
   background-color: white;
   margin: 0;
   padding: 0;
-  position: relative;
-  bottom: 50px;
 }
+
 
 .login-card {
   background-color: white;
   border-radius: 12px;
-  box-shadow: 0 8px 30px #0000001a;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
   padding: 25px 30px;
   width: 90% !important;
   max-width: 450px;
@@ -117,6 +135,7 @@ export default {
   box-sizing: border-box;
 }
 
+
 @media (max-width: 768px) {
   .login-card {
     padding: 20px;
@@ -124,11 +143,35 @@ export default {
   }
 }
 
+
 @media (max-width: 480px) {
   .login-card {
     padding: 15px;
     width: 100%;
   }
+}
+
+
+
+.password-wrapper {
+  position: relative;
+}
+
+
+.toggle-password {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+  user-select: none;
+}
+
+
+.forgotpassword {
+  text-align: right;
+  margin-top: 8px;
 }
 
 .icon-container {

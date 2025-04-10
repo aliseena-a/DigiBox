@@ -166,11 +166,6 @@ app.post('/forgotpassword', async (req, res) => {
 
   // Check if email exists before sending reset email
   try {
-    const emailExists = await checkIfEmailExists(email);
-    if (!emailExists) {
-      return res.status(400).send('Email not registered');
-    }
-
     // Send password reset email
     sendPasswordResetEmail(auth, email)
       .then(() => {
