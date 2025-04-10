@@ -201,8 +201,6 @@ export default {
   grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
   gap: 0.75rem;
   margin-bottom: 1.5rem;
-  
-  
 }
 
 .file-card {

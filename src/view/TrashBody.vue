@@ -13,7 +13,7 @@
       
       <!-- Recent Files Grid -->
       <div class="d-flex mb-4 gap-3 overflow-auto">
-        <div v-for="(file, index) in recentFiles" :key="index" class="file-card bg-light rounded p-3 text-center" style="min-width: 300px; width: 150px;">
+        <div v-for="(file, index) in recentFiles" :key="index" class="file-card bg-light rounded p-3 text-center" >
           <div class="file-icon mb-2">
             <i :class="getFileIcon(file.type)" style="font-size: 32px;"></i>
           </div>
@@ -39,9 +39,9 @@
             <span>{{ folder.name }}</span>
           </div>
           <div style="width: 25%;">{{ folder.updated }}</div>
-          <div style="width: 25%;" class="d-flex justify-content-between">
+          <div style="width: 25%;" class="d-flex justify-content-center">
             <span>{{ folder.size }}</span>
-            <div class="dropdown">
+            <div style = "width: 25%;" class="dropdown">
               <button class="btn btn-sm text-muted" type="button" data-bs-toggle="dropdown">
                 <i class="bi bi-three-dots"></i>
               </button>
@@ -113,7 +113,15 @@
   /* File card styling */
   .file-card {
     transition: all 0.2s ease;
+    display: grid;
+    align-items: center;
+    height: 100%;
+    grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
   }
+
+  
   
   /* Light mode file card hover */
   .file-card:hover {
@@ -128,12 +136,19 @@
   /* Folder row styling */
   .files-list .d-flex {
     transition: background-color 0.2s ease;
+    display: grid;
   }
+
+  
+
+  
   
   /* Light mode folder row hover */
   .files-list .d-flex:hover {
     background-color: #f8f9fa;
   }
+
+  
   
   /* Dark mode folder row hover */
   body.dark-mode .files-list .d-flex:hover {

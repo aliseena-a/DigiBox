@@ -1,5 +1,9 @@
 <template>
-  <div :class="['layout-wrapper', { 'home-layout': $route.path === '/home' || $route.path === '/trash' }]">
+  <div :class="['layout-wrapper', {
+    'home-layout': $route.path === '/home',
+    'trash-layout': $route.path === '/trash',
+    'bar-layout': $route.path === '/bar'
+  }]">
     <div class="d-flex">
       <Sidebar :showSidebar="showSidebar" />
 
@@ -12,6 +16,7 @@
     </div>
   </div>
 </template>
+
 
 
 

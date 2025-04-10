@@ -1,10 +1,7 @@
 <template>
-  <div class="navbar-container">  
+  <div class="navbar-container">
     <!-- Right-Aligned Icons -->
     <div class="d-flex align-items-center gap-4 ms-auto">
-      <i class="bi bi-patch-question fs-4 cursor-pointer theme-icon"></i>
-
-
       <router-link to="/bar" class="text-decoration-none">
         <i class="bi bi-bar-chart fs-4 cursor-pointer theme-icon"></i>
       </router-link>

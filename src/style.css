@@ -77,6 +77,26 @@ button:focus-visible {
     align-self: flex-end;
   }
 
+   /* For trash page */
+  .layout-wrapper.trash-layout { 
+    width: 80%;
+    text-align: center;
+    position: relative;
+    margin-left: auto; 
+    align-self: flex-end;
+  }
+
+  /* For bar page */
+  .layout-wrapper.bar-layout { 
+    width: 80%;
+    padding: 2rem;
+    padding-left: 0;
+    text-align: center;
+    position: relative;
+    margin-left: auto; 
+    align-self: flex-end;
+  }
+
 
 @media (prefers-color-scheme: light) {
   :root {
