@@ -21,27 +21,27 @@
 
     <!-- Table Section -->
     <div class="table-container">
-      <!-- Table Header -->
-      <div class="table-header">
-        <div class="header-name">Name</div>
-        <div class="header-updated">Updated</div>
-        <div class="header-size">Size</div>
-      </div>
+  <!-- Table Header -->
+  <div class="table-header">
+    <div class="header-name">Name</div>
+    <div class="header-updated">Updated</div>
+    <div class="header-size">Size</div>
+  </div>
 
-      <!-- Files List -->
-      <div v-for="(file, index) in files" :key="index" class="table-row">  
-        <div class="row-name">
-          <i :class="getFileIcon(file.type)" class="row-icon"></i>
-          <span class="row-text">{{ file.name }}</span>
-        </div>
-        <div class="row-updated">{{ file.date }}</div>
-        <div class="row-size">
-          <span>{{ file.size }}</span>
-          <Dropdown :fileIndex="index" :isOpen="dropdownIndex === index" @toggle="toggleDropdown" @delete="deleteFile"
-          @download="downloadFile" @rename="renameFile" />
-        </div>
-      </div>
+  <!-- Files List -->
+  <div v-for="(file, index) in files" :key="index" class="table-row">  
+    <div class="row-name">
+      <i :class="getFileIcon(file.type)" class="row-icon"></i>
+      <span class="row-text">{{ file.name }}</span>
     </div>
+    <div class="row-updated">{{ file.date }}</div>
+    <div class="row-size" style="display: flex; justify-content: space-between; align-items: center;">
+      <div style="flex: 1; text-align: center;">{{ file.size }}</div>
+      <Dropdown :fileIndex="index" :isOpen="dropdownIndex === index" @toggle="toggleDropdown" @delete="deleteFile"
+      @download="downloadFile" @rename="renameFile" />
+    </div>
+  </div>
+</div>
   </div>
 </template>
 
@@ -287,14 +287,12 @@ export default {
 .files-browser-container {
   font-family: 'Segoe UI', Roboto, sans-serif;
   padding: 1rem;
-  margin-top: 72px; /* height of navbar */
-  width: 80%; /* Adjust this to control the width of the container */
+  width: 80%; /* Adjusted width for better responsiveness */
   min-width: 100%;
   min-height: calc(100vh - 72px);
   transition: margin-left 0.3s ease;
 }
 
-/* Header styles */
 .header-container {
   display: flex;
   justify-content: space-between;
@@ -321,8 +319,6 @@ export default {
   grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
   gap: 0.75rem;
   margin-bottom: 1.5rem;
-  
-  
 }
 
 .file-card {
@@ -336,11 +332,8 @@ export default {
   transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
-/* Table styles */
-.table-container {
-  width: 100%;
-  overflow-x: auto;
-}
+
+
 
 .table-header, .table-row {
   display: grid;

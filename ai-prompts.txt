@@ -11,6 +11,10 @@ How do I integrate Axios to fetch files in Vue.js and display them alongside a D
 How do I center an element horizontally and vertically in CSS using Flexbox?
 How to make my text fixed above my table.
 
+Solving problems with my routers 
+Problems with my D3.vue not fetching files correctly from backend
+Problem with my dark Mode doesn't ensure all texts are readable during dark
+
 KERSH: (Claude 3.7 Thinking used in All)
 Walk me through this error in detail without giving me a solution.
 

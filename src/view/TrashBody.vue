@@ -28,26 +28,27 @@
         <i class="bi bi-caret-down-fill ms-1 text-muted small"></i>
       </div>
       <div style="width: 25%;" class="fw-bold">Trash Date</div>
-      <div style="width: 25%;" class="fw-bold">Size</div>
+      <div style="width: 25%;" class="text-center fw-bold">Size</div>
     </div>
     
     <!-- Folders List -->
-    <div v-for="(file, index) in files" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="min-width: 1300px;">   <!-- adjust min-width for size -->
-      <div class="d-flex align-items-center" style="width: 50%;">
-        <i :class="getFileIcon(file.type)" style="font-size: 24px;"></i>
-        <span class="fw-semibold">{{ file.name }}</span>
-      </div>
-      <div style="width: 25%;">{{ file.date }}</div>
-      <div style="width: 25%;" class="row-size">
-        <span>{{ file.size }}</span>
-          <DropdownTrash
-            :fileIndex="index" 
-            :isOpen="dropdownIndex === index"
-            @toggle="toggleDropdown"
-            @delete="deleteFile"
-            @restore ="restoreFile" />
-        </div>
-      </div>
+    <div v-for="(file, index) in files" :key="index" class="d-flex align-items-center py-3 border-bottom hover-bg-light folder-row" style="width: 100%;">
+  <!-- adjust min-width for size -->
+  <div class="d-flex align-items-center" style="width: 50%;">
+    <i :class="getFileIcon(file.type)" style="font-size: 24px;"></i>
+    <span class="fw-semibold">{{ file.name }}</span>
+  </div>
+  <div style="width: 25%;">{{ file.date }}</div>
+  <div style="width: 25%; display: flex; justify-content: space-between; align-items: center;" class="row-size">
+    <div style="flex: 1; text-align: center;">{{ file.size }}</div>
+    <DropdownTrash
+      :fileIndex="index" 
+      :isOpen="dropdownIndex === index"
+      @toggle="toggleDropdown"
+      @delete="deleteFile"
+      @restore="restoreFile" />
+  </div>
+</div>
     </div>
 </template>
 
@@ -254,12 +255,17 @@ export default {
 <style scoped>
 .files-container {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  padding: 1rem;
+  width: 80%; /* Adjusted width for better responsiveness */
+  min-width: 100;
+  min-height: calc(100vh - 72px);
+  transition: margin-left 0.3s ease;
 }
 
 /* Light Mode Hover */
 .hover-bg-light:hover {
   background-color: #f8f9fa;
-}
+} 
 
 /* Dark Mode Hover */
 body.dark-mode .hover-bg-light:hover {

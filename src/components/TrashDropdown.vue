@@ -1,6 +1,6 @@
 <template>
     <div class="dropdown">
-      <i class="bi bi-three-dots-vertical text-muted cursor-pointer" @click="toggleDropdown"></i>
+      <i class="bi bi-three-dots-vertical cursor-pointer" @click="toggleDropdown"></i>
       <!-- Dropdown Menu -->
       <div class="dropdown-menu dropdown-menu-end shadow-sm" :class="{ 'show': isOpen }" style="min-width: 120px;">
         <button class="dropdown-item d-flex align-items-center gap-2" @click="$emit('restore', fileIndex)">
