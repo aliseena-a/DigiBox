@@ -287,13 +287,12 @@ export default {
 .files-browser-container {
   font-family: 'Segoe UI', Roboto, sans-serif;
   padding: 1rem;
-  width: 80%; /* Adjust this to control the width of the container */
+  width: 80%; /* Adjusted width for better responsiveness */
   min-width: 100%;
   min-height: calc(100vh - 72px);
   transition: margin-left 0.3s ease;
 }
 
-/* Header styles */
 .header-container {
   display: flex;
   justify-content: space-between;

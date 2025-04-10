@@ -254,12 +254,17 @@ export default {
 <style scoped>
 .files-container {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  padding: 1rem;
+  width: 80%; /* Adjusted width for better responsiveness */
+  min-width: 100%;
+  min-height: calc(100vh - 72px);
+  transition: margin-left 0.3s ease;
 }
 
 /* Light Mode Hover */
 .hover-bg-light:hover {
   background-color: #f8f9fa;
-}
+} 
 
 /* Dark Mode Hover */
 body.dark-mode .hover-bg-light:hover {

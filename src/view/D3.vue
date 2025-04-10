@@ -90,12 +90,14 @@
   
       // Create the bar chart using D3
       createBarChart() {
-        const margin = { top: 20, right: 30, bottom: 80, left: 80 };
+        const margin = { top: 20, right: 30, bottom: 140, left: 80 };
         const width = 500 - margin.left - margin.right;
         const height = 400 - margin.top - margin.bottom;
-  
+
         // Clear any existing SVG content
-        d3.select(this.$refs.barChart).selectAll("*").remove();
+        d3.select(this.$refs.barChart)
+        .attr("width", width + margin.left + margin.right)
+        .attr("height", height + margin.top + margin.bottom);
   
         const svg = d3
           .select(this.$refs.barChart)

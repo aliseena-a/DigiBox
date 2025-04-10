@@ -60,7 +60,7 @@ button:focus-visible {
 
   #app {
     width: 100%;
-    padding: 2rem;
+    padding: 2rem;  
     text-align: center;
     margin: 0 auto;
   }
@@ -83,7 +83,7 @@ button:focus-visible {
     text-align: center;
     position: relative;
     margin-left: auto; 
-    align-self: flex-end;
+    align-self: flex-end; 
   }
 
   /* For bar page */
