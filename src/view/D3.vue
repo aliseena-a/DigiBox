@@ -34,9 +34,9 @@
       return {
         files: [
           { name: 'test.pdf', updated: 'Wed Apr 09 2025', size: '3392KB' },
-          { name: 'whatever.html', updated: 'Wed Apr 09 2025', size: '391' },
+          { name: 'whatever.html', updated: 'Wed Apr 09 2025', size: '391KB' },
           { name: 'random.pdf', updated: 'Wed Apr 09 2025', size: '106KB' },
-          { name: 'random3.pdf', updated: 'Wed Apr 09 2025', size: '309' },
+          { name: 'random3.pdf', updated: 'Wed Apr 09 2025', size: '309KB' },
           { name: 'image0.jpeg', updated: 'Wed Apr 09 2025', size: '27KB' }
         ]
       };
@@ -182,7 +182,7 @@
   }
   
   .bar-chart-container {
-    width: 40%;
+    width: 80%;
     background-color: #fafafa;
     border-radius: 8px;
     padding: 20px;
