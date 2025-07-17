@@ -2,7 +2,7 @@
   "compilerOptions": {
     "target": "esnext",                     
     "useDefineForClassFields": true,            
-    "module": "esnext",                        
+    "module": "node16",                        
     "moduleResolution": "node16",
     "strict": true,                           
     "jsx": "preserve",                           
